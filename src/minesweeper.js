@@ -420,7 +420,14 @@ export class MinesweeperSheet {
         ? 'Mesmo tabuleiro p/ toda a equipe hoje'
         : `Nível: ${this.cfg.title}`;
 
-    const levelListHtml = Object.values(MODES)
+    const NAV_TABS = [
+      { key: 'campanha', title: 'Expurgo Campanha', subtitle: 'Bomberman Fases' },
+      { key: 'arena', title: 'Arena Equipe 4P', subtitle: '1P vs Bots / 2P Local' },
+      { key: 'padrao', title: 'Auditoria Minas', subtitle: '12×16 • 32 glosas' },
+      { key: 'diario', title: 'Lote Diário', subtitle: '12×18 • Equipe' }
+    ];
+
+    const levelListHtml = NAV_TABS
       .map(
         (m) => `
         <button type="button" class="level-item ${m.key === this.cfg.key ? 'is-current' : ''}" data-switch-level="${m.key}">

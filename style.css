@@ -689,6 +689,125 @@ body {
 .m-n7 { color: #334155; background: #f8fafc; }
 .m-n8 { color: #0f172a; background: #f1f5f9; }
 
+/* ==================== BOMBERMAN SPREADSHEET CELLS ==================== */
+.bm-cell {
+  height: 36px !important;
+  text-align: center;
+  padding: 0 !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: background-color 70ms ease;
+}
+
+.bm-empty {
+  background: #ffffff;
+}
+
+.bm-wall {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+  color: #64748b;
+  border-color: #1e293b !important;
+}
+
+.bm-soft {
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 #cbd5e1;
+  color: #64748b;
+  font-size: 9.5px;
+}
+
+.bm-p1 {
+  background: #dcfce7;
+  color: #14532d;
+  box-shadow: inset 0 0 0 2.5px #107c41;
+  font-size: 12px;
+}
+
+.bm-p2 {
+  background: #dbeafe;
+  color: #1e3a8a;
+  box-shadow: inset 0 0 0 2.5px #1d4ed8;
+  font-size: 12px;
+}
+
+.bm-p3 {
+  background: #fef3c7;
+  color: #78350f;
+  box-shadow: inset 0 0 0 2.5px #d97706;
+  font-size: 12px;
+}
+
+.bm-p4 {
+  background: #f3e8ff;
+  color: #581c87;
+  box-shadow: inset 0 0 0 2.5px #7c3aed;
+  font-size: 12px;
+}
+
+.bm-blink {
+  opacity: 0.45;
+}
+
+.bm-enemy {
+  background: #ffe4e6;
+  color: #be123c;
+  box-shadow: inset 0 0 0 1.5px #f43f5e;
+  font-size: 10px;
+}
+
+.bm-bomb {
+  background: #fef3c7;
+  color: #b45309;
+  box-shadow: inset 0 0 0 2px #f59e0b;
+  font-size: 11px;
+}
+
+.bm-bomb-hot {
+  background: #fecaca;
+  color: #991b1b;
+  box-shadow: inset 0 0 0 2px #dc2626;
+}
+
+.bm-blast {
+  background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+  color: #991b1b;
+  font-size: 9.5px;
+}
+
+.bm-pu {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.bm-pu-bomb  { background: #e0f2fe; color: #0369a1; box-shadow: inset 0 0 0 1.5px #38bdf8; }
+.bm-pu-range { background: #ffedd5; color: #c2410c; box-shadow: inset 0 0 0 1.5px #fb923c; }
+.bm-pu-speed { background: #dcfce7; color: #15803d; box-shadow: inset 0 0 0 1.5px #4ade80; }
+
+.bm-exit-locked {
+  background: #f1f5f9;
+  color: #64748b;
+  box-shadow: inset 0 0 0 1.5px #94a3b8;
+  font-size: 9.5px;
+}
+
+.bm-exit-open {
+  background: #107c41;
+  color: #ffffff;
+  font-size: 10.5px;
+}
+
+.dpad-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.dpad-mini button {
+  padding: 6px 0;
+  text-align: center;
+}
+
 /* ==================== RIGHT EXECUTIVE SIDEBAR ==================== */
 .side-panel {
   display: grid;

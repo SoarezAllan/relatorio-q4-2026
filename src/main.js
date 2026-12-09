@@ -1,4 +1,4 @@
-// Main Controller for Stealth Minesweeper BI Dashboard (Auditoria_Fiscal_Q4_2026.xlsx)
+// Main Controller: Corporate Bomberman (Campaign + 4P/2P Arena) + Minesweeper + Boss Key (ESC)
 
 import {
   getTodaySeed,
@@ -10,20 +10,21 @@ import {
   escapeHtml
 } from './utils.js';
 import { MODES, MinesweeperSheet, renderResumoExecutivo, formatTime } from './minesweeper.js';
+import { BombermanSheet } from './bomberman.js';
 
 const store = loadStore();
 const dailySeed = getTodaySeed();
-let activeSheet = 'padrao';
-let previousGameSheet = 'padrao';
+let activeSheet = 'campanha';
+let previousGameSheet = 'campanha';
 let flagMode = false;
 let stealthIcons = true;
 
 const tablist = document.getElementById('sheet-tablist');
 const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
 const panels = {
+  campanha: document.getElementById('panel-campanha'),
+  arena: document.getElementById('panel-arena'),
   padrao: document.getElementById('panel-padrao'),
-  rapida: document.getElementById('panel-rapida'),
-  completa: document.getElementById('panel-completa'),
   diario: document.getElementById('panel-diario'),
   resumo: document.getElementById('panel-resumo')
 };
@@ -34,6 +35,7 @@ const statusState = document.getElementById('status-state');
 const statusMines = document.getElementById('status-mines');
 const statusTime = document.getElementById('status-time');
 const statusSeed = document.getElementById('status-seed');
+const contextHint = document.getElementById('context-hint');
 const profileInitials = document.getElementById('profile-initials');
 
 const tbRecalc = document.getElementById('tb-recalc');
@@ -76,25 +78,30 @@ function attachDialogFallback(dialog) {
 attachDialogFallback(shareDialog);
 attachDialogFallback(helpDialog);
 
+function isTimeMode(aba) {
+  return aba === 'padrao' || aba === 'diario';
+}
+
 function renderRankingHTML(targetAba) {
+  const timeBased = isTimeMode(targetAba);
   const relevant = store.ranking
     .filter((r) => r.aba === targetAba)
     .slice()
-    .sort((a, b) => a.score - b.score)
+    .sort((a, b) => (timeBased ? a.score - b.score : b.score - a.score))
     .slice(0, 6);
 
   if (!relevant.length) {
-    return `<p style="margin:0;font-size:11.5px;color:#64748b;line-height:1.4;">Conclua um lote ou importe o código de um colega em <strong>Compartilhar</strong> para abrir o ranking.</p>`;
+    return `<p style="margin:0;font-size:11.5px;color:#64748b;line-height:1.4;">Conclua uma rodada ou importe o código de um colega em <strong>Compartilhar</strong> para abrir o ranking.</p>`;
   }
 
   return `
     <table class="rank-table">
-      <thead><tr><th>#</th><th>Colaborador</th><th>Tempo</th></tr></thead>
+      <thead><tr><th>#</th><th>Colaborador</th><th>${timeBased ? 'Tempo' : 'Pontos'}</th></tr></thead>
       <tbody>
         ${relevant
           .map(
             (r, i) =>
-              `<tr><td>${i + 1}º</td><td>${escapeHtml(r.user)}</td><td><strong>${formatTime(r.score)}</strong></td></tr>`
+              `<tr><td>${i + 1}º</td><td>${escapeHtml(r.user)}</td><td><strong>${timeBased ? formatTime(r.score) : r.score}</strong></td></tr>`
           )
           .join('')}
       </tbody>
@@ -121,7 +128,14 @@ const callbacks = {
     if (prev === null || prev === undefined || elapsed < prev) {
       store.best[key] = elapsed;
     }
-    recordRanking(key, boards[key].seed, elapsed, store.userName);
+    recordRanking(key, minesBoards[key].seed, elapsed, store.userName);
+    saveStore(store);
+  },
+  onScore(key, score) {
+    if (score > (store.best[key] || 0)) {
+      store.best[key] = score;
+    }
+    recordRanking(key, dailySeed, score, store.userName);
     saveStore(store);
   },
   getBest(key) {
@@ -138,14 +152,17 @@ const callbacks = {
     openShareModal();
   },
   onSwitchSheet(sheetKey) {
-    selectSheet(sheetKey);
+    if (panels[sheetKey]) selectSheet(sheetKey);
   }
 };
 
-const boards = {
+const bomberBoards = {
+  campanha: new BombermanSheet(document.getElementById('board-campanha'), 'campaign', callbacks),
+  arena: new BombermanSheet(document.getElementById('board-arena'), 'arena', callbacks)
+};
+
+const minesBoards = {
   padrao: new MinesweeperSheet(document.getElementById('board-padrao'), MODES.padrao, callbacks),
-  rapida: new MinesweeperSheet(document.getElementById('board-rapida'), MODES.rapida, callbacks),
-  completa: new MinesweeperSheet(document.getElementById('board-completa'), MODES.completa, callbacks),
   diario: new MinesweeperSheet(document.getElementById('board-diario'), MODES.diario, callbacks)
 };
 
@@ -154,9 +171,10 @@ renderResumoExecutivo(document.getElementById('board-resumo'));
 // --- Ranking ---
 function recordRanking(aba, seed, score, user) {
   const cleanUser = (user || 'Equipe').trim().slice(0, 14) || 'Equipe';
+  const timeBased = isTimeMode(aba);
   const existing = store.ranking.find((r) => r.aba === aba && r.seed === seed && r.user === cleanUser);
   if (existing) {
-    if (score < existing.score) existing.score = score;
+    if (timeBased ? score < existing.score : score > existing.score) existing.score = score;
   } else {
     store.ranking.push({ aba, seed, score, user: cleanUser });
   }
@@ -169,17 +187,22 @@ function renderModalRankingTable() {
   rankingContainer.innerHTML = renderRankingHTML(targetAba);
 }
 
+const HINTS = {
+  campanha: 'Setas / WASD: mover • Espaço: soltar Macro [3] • Quebre PEND p/ upgrades • ESC: Chefe',
+  arena: '1P vs 3 Bots ou 2P no mesmo teclado (WASD+Espaço vs Setas+Enter) • ESC: Chefe',
+  padrao: 'Clique esq: abre • Clique dir / F: marca [!] • Clique no número: abre vizinhos • ESC: Chefe',
+  diario: 'Lote Diário sincronizado para toda a equipe disputar tempo • ESC: Chefe',
+  resumo: 'Modo Executivo ativo — pressione ESC novamente para voltar à sua aba'
+};
+
 // --- Tabs & Boss Key ---
 function selectSheet(sheetKey, focusTab = false) {
   if (!panels[sheetKey]) return;
 
-  for (const [k, b] of Object.entries(boards)) {
-    b.setPaused(k !== sheetKey);
-  }
+  for (const [k, b] of Object.entries(bomberBoards)) b.setPaused(k !== sheetKey);
+  for (const [k, b] of Object.entries(minesBoards)) b.setPaused(k !== sheetKey);
 
-  if (sheetKey !== 'resumo') {
-    previousGameSheet = sheetKey;
-  }
+  if (sheetKey !== 'resumo') previousGameSheet = sheetKey;
   activeSheet = sheetKey;
 
   for (const tab of tabs) {
@@ -196,6 +219,9 @@ function selectSheet(sheetKey, focusTab = false) {
     panel.hidden = key !== sheetKey;
   }
 
+  contextHint.textContent = HINTS[sheetKey];
+  tbFlagMode.hidden = !(sheetKey === 'padrao' || sheetKey === 'diario');
+
   if (sheetKey === 'resumo') {
     activeCellRef.textContent = 'C10';
     formulaDisplay.textContent = '=SOMA(C2:C9)';
@@ -203,8 +229,14 @@ function selectSheet(sheetKey, focusTab = false) {
     statusMines.textContent = 'Realizado: R$ 575.000';
     statusTime.textContent = 'Execução: 97,9%';
     document.title = 'Orcamento_Q4_2026_FINAL.xlsx — SheetPro 365';
-  } else {
-    const b = boards[sheetKey];
+  } else if (bomberBoards[sheetKey]) {
+    const b = bomberBoards[sheetKey];
+    statusSeed.textContent = String(dailySeed);
+    b._updateDashboard();
+    b._syncFormula();
+    document.title = `${sheetKey.toUpperCase()} — Auditoria_Fiscal_Q4_2026.xlsx`;
+  } else if (minesBoards[sheetKey]) {
+    const b = minesBoards[sheetKey];
     statusSeed.textContent = String(b.seed);
     b._updateDashboard();
     b._syncFormula(b.lastRef);
@@ -223,20 +255,25 @@ function toggleBossMode() {
 function toggleFlagMode() {
   flagMode = !flagMode;
   tbFlagMode.setAttribute('aria-pressed', String(flagMode));
-  for (const b of Object.values(boards)) b.setFlagMode(flagMode);
+  for (const b of Object.values(minesBoards)) b.setFlagMode(flagMode);
 }
 
 function toggleStealthIcons() {
   stealthIcons = !stealthIcons;
   tbStealthIcons.setAttribute('aria-pressed', String(stealthIcons));
-  tbStealthIcons.textContent = stealthIcons ? '🕶 Visual Discreto' : '⚑ Visual Clássico';
-  for (const b of Object.values(boards)) b.setStealthIcons(stealthIcons);
+  tbStealthIcons.textContent = stealthIcons ? '🕶 Visual Discreto' : '💣 Visual Clássico';
+  for (const b of Object.values(bomberBoards)) b.setStealthIcons(stealthIcons);
+  for (const b of Object.values(minesBoards)) b.setStealthIcons(stealthIcons);
 }
 
 function restartCurrentBoard() {
   if (activeSheet === 'resumo') return;
+  if (bomberBoards[activeSheet]) {
+    bomberBoards[activeSheet].init(stealthIcons);
+    return;
+  }
   const newSeed = activeSheet === 'diario' ? dailySeed : Math.floor(100000 + Math.random() * 899999);
-  boards[activeSheet].init(newSeed, null, stealthIcons, flagMode);
+  minesBoards[activeSheet].init(newSeed, null, stealthIcons, flagMode);
   statusSeed.textContent = String(newSeed);
 }
 
@@ -267,25 +304,27 @@ btnBossKey.addEventListener('click', toggleBossMode);
 // --- Share & Coworker Race Dialog ---
 function updateSharePreview() {
   const targetAba = activeSheet === 'resumo' ? previousGameSheet : activeSheet;
-  const b = boards[targetAba];
-  const score = b.getShareScore();
+  const board = bomberBoards[targetAba] || minesBoards[targetAba];
+  const score = board.getShareScore();
+  const seed = board.seed || dailySeed;
   const user = inputUserName.value.trim() || store.userName || 'Equipe';
-  const code = buildChallengeCode(targetAba, b.seed, score, user);
+  const code = buildChallengeCode(targetAba, seed, score, user);
   const baseUrl = window.location.origin + window.location.pathname;
-  const url = `${baseUrl}?aba=${targetAba}&seed=${b.seed}&ref=${score}&por=${encodeURIComponent(user)}`;
+  const url = `${baseUrl}?aba=${targetAba}&seed=${seed}&ref=${score}&por=${encodeURIComponent(user)}`;
 
-  const statusMsg = b.won
-    ? `auditoria (${targetAba}) concluída em ${formatTime(score)}`
-    : `lote de auditoria (${targetAba}) em andamento`;
+  const summary = isTimeMode(targetAba)
+    ? `auditoria (${targetAba}) em ${formatTime(score)}`
+    : `expurgo (${targetAba}) com ${score} pts`;
 
   sharePreview.value =
-    `Atualização Auditoria_Fiscal_Q4 (${user}): ${statusMsg} — Lote #${b.seed}.\n` +
+    `Atualização Auditoria_Fiscal_Q4 (${user}): ${summary} — Lote #${seed}.\n` +
     `Código de conciliação: ${code}\n` +
-    `Abrir mesmo lote: ${url}`;
+    `Abrir planilha: ${url}`;
 }
 
 function openShareModal() {
-  if (boards[activeSheet]) boards[activeSheet].setPaused(true);
+  if (bomberBoards[activeSheet]) bomberBoards[activeSheet].setPaused(true);
+  if (minesBoards[activeSheet]) minesBoards[activeSheet].setPaused(true);
   inputUserName.value = store.userName;
   copyFeedback.textContent = '';
   importFeedback.textContent = '';
@@ -317,22 +356,25 @@ btnCopyReport.addEventListener('click', async () => {
 
 btnImportCode.addEventListener('click', () => {
   const parsed = parseChallengeCode(inputImportCode.value);
-  if (!parsed || !boards[parsed.aba]) {
+  if (!parsed || !panels[parsed.aba]) {
     importFeedback.style.color = '#b91c1c';
-    importFeedback.textContent = 'Código inválido. Use o formato REF-DIARIO-20261209-48-ANA.';
+    importFeedback.textContent = 'Código inválido. Ex: REF-CAMPANHA-20261209-950-ANA.';
     return;
   }
   recordRanking(parsed.aba, parsed.seed, parsed.score, parsed.user);
   importFeedback.style.color = '#107c41';
-  importFeedback.textContent = `Tempo de ${parsed.user} (${formatTime(parsed.score)}) importado! Abrindo lote #${parsed.seed}...`;
+  importFeedback.textContent = `Resultado de ${parsed.user} importado!`;
   inputImportCode.value = '';
   renderModalRankingTable();
-  boards[parsed.aba].init(parsed.seed, { user: parsed.user, score: parsed.score }, stealthIcons, flagMode);
+  if (minesBoards[parsed.aba]) {
+    minesBoards[parsed.aba].init(parsed.seed, { user: parsed.user, score: parsed.score }, stealthIcons, flagMode);
+  }
   selectSheet(parsed.aba);
 });
 
 shareDialog.addEventListener('close', () => {
-  if (boards[activeSheet]) boards[activeSheet].setPaused(false);
+  if (bomberBoards[activeSheet]) bomberBoards[activeSheet].setPaused(false);
+  if (minesBoards[activeSheet]) minesBoards[activeSheet].setPaused(false);
 });
 
 document.getElementById('menu-help').addEventListener('click', () => helpDialog.showModal());
@@ -340,7 +382,7 @@ document.getElementById('menu-file').addEventListener('click', openShareModal);
 document.getElementById('menu-data').addEventListener('click', restartCurrentBoard);
 document.getElementById('menu-view').addEventListener('click', toggleBossMode);
 
-// Global hotkeys
+// Global Keyboard Handling
 window.addEventListener('keydown', (e) => {
   if (e.key === 'F1') {
     e.preventDefault();
@@ -355,18 +397,42 @@ window.addEventListener('keydown', (e) => {
   }
   if (shareDialog.open || helpDialog.open) return;
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.target && e.target.getAttribute?.('role') === 'tab') return;
 
-  if (e.code === 'KeyF') {
-    e.preventDefault();
-    toggleFlagMode();
-  } else if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey) {
+  if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     restartCurrentBoard();
+    return;
+  }
+
+  if (bomberBoards[activeSheet]) {
+    if (bomberBoards[activeSheet].handleKeyDown(e.code)) {
+      e.preventDefault();
+    }
+    return;
+  }
+
+  if (minesBoards[activeSheet] && e.code === 'KeyF') {
+    e.preventDefault();
+    toggleFlagMode();
   }
 });
 
-// Boot & parse incoming coworker challenge URL
+window.addEventListener('keyup', (e) => {
+  for (const b of Object.values(bomberBoards)) b.handleKeyUp(e.code);
+});
+
+window.addEventListener('blur', () => {
+  for (const b of Object.values(bomberBoards)) b.heldKeys.clear();
+});
+
+// Boot & URL challenge support
 profileInitials.textContent = getInitials(store.userName);
+
+bomberBoards.campanha.init(stealthIcons);
+bomberBoards.arena.init(stealthIcons);
+minesBoards.padrao.init(Math.floor(100000 + Math.random() * 899999), null, stealthIcons, flagMode);
+minesBoards.diario.init(dailySeed, null, stealthIcons, flagMode);
 
 const params = new URLSearchParams(window.location.search);
 const paramAba = params.get('aba');
@@ -374,16 +440,14 @@ const paramSeed = Number(params.get('seed'));
 const paramRef = Number(params.get('ref'));
 const paramPor = params.get('por');
 
-boards.padrao.init(Math.floor(100000 + Math.random() * 899999), null, stealthIcons, flagMode);
-boards.rapida.init(Math.floor(100000 + Math.random() * 899999), null, stealthIcons, flagMode);
-boards.completa.init(Math.floor(100000 + Math.random() * 899999), null, stealthIcons, flagMode);
-boards.diario.init(dailySeed, null, stealthIcons, flagMode);
-
-if (paramAba && boards[paramAba] && Number.isFinite(paramSeed) && paramSeed > 0) {
-  const bench = Number.isFinite(paramRef) && paramPor ? { user: paramPor.slice(0, 14), score: paramRef } : null;
-  if (bench) recordRanking(paramAba, paramSeed, paramRef, paramPor);
-  boards[paramAba].init(paramSeed, bench, stealthIcons, flagMode);
+if (paramAba && panels[paramAba] && paramAba !== 'resumo') {
+  if (Number.isFinite(paramRef) && paramPor) {
+    recordRanking(paramAba, Number.isFinite(paramSeed) ? paramSeed : dailySeed, paramRef, paramPor);
+    if (minesBoards[paramAba] && Number.isFinite(paramSeed) && paramSeed > 0) {
+      minesBoards[paramAba].init(paramSeed, { user: paramPor.slice(0, 14), score: paramRef }, stealthIcons, flagMode);
+    }
+  }
   selectSheet(paramAba);
 } else {
-  selectSheet('padrao');
+  selectSheet('campanha');
 }

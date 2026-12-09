@@ -46,7 +46,7 @@ export function loadStore() {
       const parsed = JSON.parse(raw);
       return {
         userName: parsed.userName || 'Equipe',
-        best: { rapida: null, padrao: null, completa: null, diario: null, ...(parsed.best || {}) },
+        best: { campanha: 0, arena: 0, padrao: null, diario: null, ...(parsed.best || {}) },
         ranking: Array.isArray(parsed.ranking) ? parsed.ranking : []
       };
     }
@@ -55,7 +55,7 @@ export function loadStore() {
   }
   return {
     userName: 'Equipe',
-    best: { rapida: null, padrao: null, completa: null, diario: null },
+    best: { campanha: 0, arena: 0, padrao: null, diario: null },
     ranking: []
   };
 }
@@ -89,7 +89,7 @@ export function parseChallengeCode(code) {
   const m = String(code || '')
     .trim()
     .toUpperCase()
-    .match(/^REF-(RAPIDA|PADRAO|COMPLETA|DIARIO)-(\d+)-(\d+)-([A-Z0-9]{1,12})$/);
+    .match(/^REF-(CAMPANHA|ARENA|PADRAO|DIARIO)-(\d+)-(\d+)-([A-Z0-9]{1,12})$/);
   if (!m) return null;
   return {
     aba: m[1].toLowerCase(),

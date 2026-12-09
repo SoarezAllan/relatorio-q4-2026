@@ -86,16 +86,16 @@
 
     <!-- Main Executive Workspace -->
     <main class="sheet-viewport">
-      <section role="tabpanel" id="panel-padrao" aria-labelledby="tab-padrao">
+      <section role="tabpanel" id="panel-campanha" aria-labelledby="tab-campanha">
+        <div class="workspace-body" id="board-campanha"></div>
+      </section>
+
+      <section role="tabpanel" id="panel-arena" aria-labelledby="tab-arena" hidden>
+        <div class="workspace-body" id="board-arena"></div>
+      </section>
+
+      <section role="tabpanel" id="panel-padrao" aria-labelledby="tab-padrao" hidden>
         <div class="workspace-body" id="board-padrao"></div>
-      </section>
-
-      <section role="tabpanel" id="panel-rapida" aria-labelledby="tab-rapida" hidden>
-        <div class="workspace-body" id="board-rapida"></div>
-      </section>
-
-      <section role="tabpanel" id="panel-completa" aria-labelledby="tab-completa" hidden>
-        <div class="workspace-body" id="board-completa"></div>
       </section>
 
       <section role="tabpanel" id="panel-diario" aria-labelledby="tab-diario" hidden>
@@ -111,9 +111,9 @@
     <footer class="sheet-footer">
       <div class="sheet-tabs-bar">
         <div class="sheet-tabs" role="tablist" aria-label="Abas da planilha" id="sheet-tablist">
-          <button type="button" role="tab" id="tab-padrao" data-sheet="padrao" aria-selected="true" tabindex="0">Auditoria_Padrao</button>
-          <button type="button" role="tab" id="tab-rapida" data-sheet="rapida" aria-selected="false" tabindex="-1">Auditoria_Rapida</button>
-          <button type="button" role="tab" id="tab-completa" data-sheet="completa" aria-selected="false" tabindex="-1">Auditoria_Completa</button>
+          <button type="button" role="tab" id="tab-campanha" data-sheet="campanha" aria-selected="true" tabindex="0">Expurgo_Campanha</button>
+          <button type="button" role="tab" id="tab-arena" data-sheet="arena" aria-selected="false" tabindex="-1">Arena_Equipe (4P)</button>
+          <button type="button" role="tab" id="tab-padrao" data-sheet="padrao" aria-selected="false" tabindex="-1">Auditoria_Minas</button>
           <button type="button" role="tab" id="tab-diario" data-sheet="diario" aria-selected="false" tabindex="-1">Lote_Diario</button>
           <button type="button" role="tab" id="tab-resumo" data-sheet="resumo" aria-selected="false" tabindex="-1">Resumo_Executivo</button>
         </div>
@@ -178,20 +178,20 @@
 
       <div class="manual-grid">
         <div class="manual-card">
-          <h4>Como jogar</h4>
-          <p><strong>Clique esquerdo</strong> abre a célula. O número indica quantas glosas (minas) há nas 8 vizinhas. O 1º clique sempre abre uma área segura.</p>
+          <h4>Expurgo_Campanha (Bomberman)</h4>
+          <p>Use <kbd>Setas</kbd> ou <kbd>WASD</kbd> para andar e <kbd>Espaço</kbd> para soltar Macros <code>[3]</code> que destroem blocos <code>PEND</code>, revelam upgrades (<code>+B</code>, <code>+R</code>, <code>+V</code>) e eliminam <code>#N/A</code>!</p>
         </div>
         <div class="manual-card">
-          <h4>Marcar Glosa (Bandeira)</h4>
-          <p><strong>Clique direito</strong> marca <code>[!]</code>. No notebook ou touch, aperte <kbd>F</kbd> ou clique em <em>Marcar Glosa</em>.</p>
+          <h4>Arena_Equipe (4P / 2P Local)</h4>
+          <p>Jogue <strong>1P vs 3 Bots</strong> ou clique em <em>Ativar 2P</em> para desafiar um colega no <strong>mesmo teclado</strong> (<code>WASD + Espaço</code> vs <code>Setas + Enter</code>)!</p>
         </div>
         <div class="manual-card">
-          <h4>Abertura Rápida (Chord)</h4>
-          <p>Quando marcar as glosas ao redor de um número, <strong>clique no número</strong> para abrir todas as células vizinhas seguras de uma vez!</p>
+          <h4>Auditoria_Minas (Campo Minado)</h4>
+          <p>Clique esquerdo abre célula (e vizinhos quando clicar em número); clique direito ou <kbd>F</kbd> marca glosa <code>[!]</code>.</p>
         </div>
         <div class="manual-card">
-          <h4>Disputa com Colegas</h4>
-          <p>Use a aba <strong>Lote_Diario</strong> (mesmo campo todo dia) ou clique em <strong>Compartilhar</strong> para enviar o link exato no Teams/WhatsApp.</p>
+          <h4>Visual Discreto ↔ Clássico</h4>
+          <p>Alterne na barra superior entre símbolos 100% corporativos (<code>[3]</code>, <code>PEND</code>, <code>#N/A</code>) ou ícones clássicos (<code>💣</code>, <code>📦</code>, <code>👾</code>).</p>
         </div>
       </div>
 
