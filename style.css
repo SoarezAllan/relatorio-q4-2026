@@ -1,0 +1,898 @@
+:root {
+  --bg-app: #f9fbfd;
+  --bg-chrome: #edf2fa;
+  --bg-white: #ffffff;
+  --bg-header: #f8f9fa;
+  --bg-cell-muted: #f1f3f4;
+  --border-grid: #e0e3e7;
+  --border-strong: #c7cdd4;
+  --text-primary: #1f1f1f;
+  --text-secondary: #5f6368;
+  --accent-green: #188038;
+  --accent-green-soft: #e6f4ea;
+  --accent-blue: #1a73e8;
+  --accent-blue-soft: #e8f0fe;
+  --accent-amber: #b06000;
+  --accent-amber-soft: #fef7e0;
+  --accent-red: #c5221f;
+  --accent-red-soft: #fce8e6;
+  --font-ui: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, "Courier New", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100dvh;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.sheet-app {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  height: 100dvh;
+  width: 100%;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 14px 4px;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-grid);
+}
+
+.doc-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sheet-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.doc-meta {
+  min-width: 0;
+}
+
+.doc-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.save-badge {
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f1f3f4;
+  white-space: nowrap;
+}
+
+.menu-bar {
+  display: flex;
+  gap: 2px;
+  margin-top: 1px;
+}
+
+.menu-item {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: #e8eaed;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.boss-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.boss-pill:hover {
+  background: #f1f3f4;
+  color: var(--text-primary);
+}
+
+.dot-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-green);
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #c2e7ff;
+  color: #001d35;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share-btn:hover {
+  background: #b0defc;
+}
+
+.avatar-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #c4d7c8;
+  background: var(--accent-green);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Ribbon Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  margin: 4px 12px 2px;
+  background: var(--bg-chrome);
+  border-radius: 999px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.tb-sep {
+  width: 1px;
+  height: 18px;
+  background: #cfd6e0;
+  flex: none;
+}
+
+.tb-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tb-btn:hover {
+  background: #dce5f2;
+}
+
+.tb-btn[aria-pressed="true"] {
+  background: #d3e3fd;
+  border-color: #a8c7fa;
+  color: #041e49;
+  font-weight: 600;
+}
+
+.tb-fake {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  padding: 2px 6px;
+  border-radius: 3px;
+  user-select: none;
+}
+
+.tb-hint {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Formula Bar */
+.formula-bar {
+  display: grid;
+  grid-template-columns: 74px 28px 1fr;
+  align-items: center;
+  height: 27px;
+  background: var(--bg-white);
+  border-top: 1px solid var(--border-grid);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.cell-ref {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  border-right: 1px solid var(--border-grid);
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.fx-label {
+  text-align: center;
+  font-style: italic;
+  font-family: Georgia, serif;
+  color: var(--text-secondary);
+  font-size: 13px;
+  border-right: 1px solid var(--border-grid);
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.fx-input {
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Main Viewport */
+.sheet-viewport {
+  position: relative;
+  overflow: auto;
+  background: var(--bg-white);
+  display: grid;
+}
+
+.sheet-viewport > [role="tabpanel"] {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sheet-grid-wrap {
+  padding: 0;
+  min-width: max-content;
+}
+
+/* Authentic Excel/Sheets Table Structure */
+.excel-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: #fff;
+  user-select: none;
+}
+
+.excel-table th,
+.excel-table td {
+  border: 1px solid var(--border-grid);
+  height: 26px;
+  padding: 0 6px;
+  font-size: 12px;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.excel-table thead th {
+  background: var(--bg-header);
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-align: center;
+  height: 23px;
+  border-bottom: 1px solid var(--border-strong);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.excel-table tbody th.row-num {
+  width: 38px;
+  background: var(--bg-header);
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-align: center;
+  border-right: 1px solid var(--border-strong);
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.excel-table thead th.corner-th {
+  width: 38px;
+  left: 0;
+  z-index: 3;
+}
+
+/* Section Headers & KPI Cards Inside Cells */
+.cell-sec-head {
+  background: #e8eef5;
+  color: #1e3a5f;
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+}
+
+.cell-col-head {
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cell-label {
+  color: var(--text-secondary);
+  background: #fafafa;
+}
+
+.cell-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-bold {
+  font-weight: 700;
+}
+
+.cell-good {
+  background: var(--accent-green-soft);
+  color: #137333;
+  font-weight: 600;
+}
+
+.cell-warn {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+  font-weight: 600;
+}
+
+.cell-bad {
+  background: var(--accent-red-soft);
+  color: var(--accent-red);
+  font-weight: 600;
+}
+
+.cell-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: #f8f9fa;
+  color: var(--text-primary);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.cell-btn:hover {
+  background: #e8f0fe;
+  border-color: var(--accent-blue);
+  color: #174ea6;
+}
+
+.cell-btn.is-active {
+  background: #fef7e0;
+  border-color: #f9ab00;
+  color: #9a5700;
+  font-weight: 600;
+}
+
+/* --- GAME 1: KPI_Consolidado (2048 Heatmap Cells) --- */
+.kpi-cell {
+  height: 54px !important;
+  text-align: center;
+  font-weight: 700;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 110ms ease;
+}
+
+.kpi-0    { background: #ffffff; color: #dadce0; font-weight: 400; }
+.kpi-2    { background: #f8f9fa; color: #3c4043; }
+.kpi-4    { background: #edf2fa; color: #1f3b5c; }
+.kpi-8    { background: #d3e3fd; color: #0b57d0; }
+.kpi-16   { background: #e6f4ea; color: #137333; }
+.kpi-32   { background: #ceead6; color: #0d652d; }
+.kpi-64   { background: #fef7e0; color: #9a5700; }
+.kpi-128  { background: #feefc3; color: #8c4a00; }
+.kpi-256  { background: #fce8e6; color: #b31412; }
+.kpi-512  { background: #e8def8; color: #4a1d96; }
+.kpi-1024 { background: #1e3a5f; color: #ffffff; }
+.kpi-2048 { background: #188038; color: #ffffff; }
+
+/* --- GAME 2: Auditoria_Fiscal (Minesweeper Cells) --- */
+.mine-cell {
+  width: 34px;
+  height: 28px !important;
+  text-align: center;
+  padding: 0 !important;
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.mine-hidden {
+  background: #f1f3f4;
+  color: #9aa0a6;
+}
+
+.mine-hidden:hover {
+  background: #e4e9f0;
+}
+
+.mine-open {
+  background: #ffffff;
+  cursor: default;
+}
+
+.mine-flag {
+  background: #fef7e0;
+  color: #b06000;
+  font-weight: 700;
+}
+
+.mine-hit {
+  background: #fce8e6;
+  color: #c5221f;
+  font-size: 10px !important;
+  font-weight: 700;
+}
+
+.mine-boom {
+  background: #f6aea9;
+  color: #8c110f;
+}
+
+.m-n1 { color: #1a73e8; }
+.m-n2 { color: #188038; }
+.m-n3 { color: #c5221f; }
+.m-n4 { color: #1e3a8a; }
+.m-n5 { color: #7c2d12; }
+.m-n6 { color: #0f766e; }
+.m-n7 { color: #374151; }
+.m-n8 { color: #111827; }
+
+/* --- GAME 3: Termo_Setorial (Wordle Cells) --- */
+.termo-cell {
+  height: 38px !important;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.termo-active-row {
+  background: #f8fbff;
+}
+
+.termo-cursor {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -2px;
+}
+
+.termo-correct {
+  background: #d9ead3;
+  color: #137333;
+}
+
+.termo-present {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.termo-absent {
+  background: #e8eaed;
+  color: #5f6368;
+}
+
+.kb-cell {
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+  background: #f8f9fa;
+}
+
+.kb-cell:hover {
+  background: #e8f0fe;
+}
+
+/* --- GAME 4: Fluxo_Caixa (Snake Cells) --- */
+.snake-cell {
+  width: 30px;
+  height: 24px !important;
+  padding: 0 !important;
+  text-align: center;
+  font-size: 11px;
+  color: #9aa0a6;
+}
+
+.snake-body {
+  background: #d9ead3;
+  color: #137333;
+}
+
+.snake-head {
+  background: #b7e1cd;
+  color: #0d652d;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px #188038;
+}
+
+.snake-food {
+  background: #e8f0fe;
+  color: #1a73e8;
+  font-weight: 700;
+}
+
+/* Executive Bar Chart inside Cells (Boss Mode) */
+.bar-track {
+  width: 100%;
+  height: 10px;
+  background: #edf2fa;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #1a73e8;
+}
+
+.bar-fill.is-green {
+  background: #188038;
+}
+
+/* Bottom Sheet Tabs Bar */
+.sheet-footer {
+  background: var(--bg-header);
+  border-top: 1px solid var(--border-strong);
+}
+
+.sheet-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  height: 36px;
+}
+
+.sheet-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  height: 100%;
+}
+
+.sheet-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sheet-tabs [role="tab"] {
+  position: relative;
+  flex: none;
+  border: none;
+  border-right: 1px solid var(--border-grid);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sheet-tabs [role="tab"]:hover {
+  background: #e8eaed;
+  color: var(--text-primary);
+}
+
+/* Accessible non-color selected indicator using border on ::after */
+.sheet-tabs [role="tab"][aria-selected="true"] {
+  background: #ffffff;
+  color: var(--accent-green);
+}
+
+.sheet-tabs [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  border-block-start: 3px solid var(--accent-green);
+}
+
+.sheet-tabs [role="tab"]:focus-visible,
+.cell-btn:focus-visible,
+.share-btn:focus-visible,
+.boss-pill:focus-visible,
+.tb-btn:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -2px;
+}
+
+.status-metrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex: none;
+}
+
+/* Native Corporate Dialog */
+.corp-dialog {
+  width: min(92dvw, 560px);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--text-primary);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+.corp-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(1px);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-grid);
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dlg-close {
+  border: none;
+  background: transparent;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.dlg-close:hover {
+  background: #f1f3f4;
+}
+
+.dialog-body {
+  padding: 16px 18px 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.field-row,
+.share-box,
+.import-box {
+  display: grid;
+  gap: 6px;
+}
+
+.field-row label,
+.import-box label,
+.share-box-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.field-row input,
+.import-row input,
+.share-box textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.share-box textarea {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: #f8f9fa;
+  resize: none;
+}
+
+.share-actions,
+.import-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent-blue);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #1557b0;
+}
+
+.btn-secondary {
+  padding: 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-secondary:hover {
+  background: #f1f3f4;
+}
+
+.copy-feedback,
+.import-feedback {
+  font-size: 11.5px;
+  color: var(--accent-green);
+}
+
+.ranking-section h3 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.rank-table th,
+.rank-table td {
+  border: 1px solid var(--border-grid);
+  padding: 5px 8px;
+  text-align: left;
+}
+
+.rank-table th {
+  background: #f8f9fa;
+  color: var(--text-secondary);
+}
+
+.dlg-intro {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.manual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.manual-card {
+  padding: 10px 12px;
+  border: 1px solid var(--border-grid);
+  border-radius: 6px;
+  background: #f8f9fa;
+}
+
+.manual-card h4 {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  color: #1e3a5f;
+}
+
+.manual-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.boss-tip {
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent-green);
+  background: var(--accent-green-soft);
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid #c7cdd4;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: #fff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+@media (max-width: 820px) {
+  .tb-decor,
+  .status-metrics,
+  .menu-bar,
+  .save-badge {
+    display: none;
+  }
+}
