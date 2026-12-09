@@ -1,13 +1,19 @@
-// High-Performance Stealth Minesweeper Engine (Zero-flicker cell DOM updates + Chord reveal + Boss Pause)
+// High-Performance Stealth Minesweeper BI Dashboard Engine
 
 import { mulberry32, colLetter, formatBRL, escapeHtml } from './utils.js';
 
 export const MODES = {
-  rapida:   { key: 'rapida',   label: 'AUDITORIA RÁPIDA (9×9 — 10 GLOSAS)',        rows: 9,  cols: 9,  mines: 10 },
-  padrao:   { key: 'padrao',   label: 'AUDITORIA PADRÃO (12×16 — 32 GLOSAS)',      rows: 12, cols: 16, mines: 32 },
-  completa: { key: 'completa', label: 'AUDITORIA COMPLETA (16×26 — 85 GLOSAS)',    rows: 16, cols: 26, mines: 85 },
-  diario:   { key: 'diario',   label: 'LOTE DIÁRIO SINCRONIZADO (12×18 — 38 GLOSAS)', rows: 12, cols: 18, mines: 38 }
+  padrao:   { key: 'padrao',   title: 'Auditoria Padrão',   subtitle: '12×16 • 32 glosas', rows: 12, cols: 16, mines: 32 },
+  rapida:   { key: 'rapida',   title: 'Auditoria Rápida',   subtitle: '9×9 • 10 glosas',   rows: 9,  cols: 9,  mines: 10 },
+  completa: { key: 'completa', title: 'Auditoria Completa', subtitle: '16×26 • 85 glosas', rows: 16, cols: 26, mines: 85 },
+  diario:   { key: 'diario',   title: 'Lote Diário Equipe', subtitle: '12×18 • 38 glosas', rows: 12, cols: 18, mines: 38 }
 };
+
+export function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
 
 export class MinesweeperSheet {
   constructor(container, config, callbacks) {
@@ -32,6 +38,7 @@ export class MinesweeperSheet {
     this.stealthIcons = true;
     this.flagMode = false;
     this.lastRef = 'B4';
+    this.previewCoords = [];
   }
 
   init(seed, benchmark = null, stealthIcons = this.stealthIcons, flagMode = this.flagMode) {
@@ -57,8 +64,8 @@ export class MinesweeperSheet {
       }))
     );
 
-    this._buildTableDOM();
-    this._updateSidebar();
+    this._buildWorkspaceDOM();
+    this._updateDashboard();
     this._syncFormula('B4');
   }
 
@@ -71,7 +78,7 @@ export class MinesweeperSheet {
     const btn = this.container.querySelector('[data-action="flag-toggle"]');
     if (btn) {
       btn.classList.toggle('is-active', flagMode);
-      btn.textContent = flagMode ? '⚑ Modo: Marcar Glosa [!]' : '🔍 Modo: Auditar Célula';
+      btn.textContent = flagMode ? '⚑ Bandeira ATIVA' : '⚑ Modo Bandeira (F)';
     }
   }
 
@@ -82,6 +89,11 @@ export class MinesweeperSheet {
         this._paintCell(r, c);
       }
     }
+  }
+
+  refreshRanking() {
+    const el = this.container.querySelector('[data-slot="sidebar-ranking"]');
+    if (el) el.innerHTML = this.cb.renderRankingHTML(this.cfg.key);
   }
 
   stopTimer() {
@@ -96,8 +108,9 @@ export class MinesweeperSheet {
     this.timerId = setInterval(() => {
       if (this.paused || this.over || this.won) return;
       this.elapsed++;
+      const formatted = formatTime(this.elapsed);
       const el = this.container.querySelector('[data-stat="time"]');
-      if (el) el.textContent = `${this.elapsed}s`;
+      if (el) el.textContent = formatted;
       this.cb.onTick(this.cfg.key, this.elapsed);
     }, 1000);
   }
@@ -118,7 +131,6 @@ export class MinesweeperSheet {
     const candidates = [];
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
-        // First click + 8 neighbors ALWAYS safe -> instant satisfying cascade!
         if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
         candidates.push([r, c]);
       }
@@ -153,7 +165,7 @@ export class MinesweeperSheet {
 
     if (!this.placed) this._placeMines(r, c);
 
-    // Pro Chord click on already-open number cell
+    // Chord open on already-revealed number cell
     if (cell.open && cell.adj > 0) {
       let flags = 0;
       this._neighbors(r, c, (nr, nc) => {
@@ -171,7 +183,7 @@ export class MinesweeperSheet {
     }
 
     this._checkWin();
-    this._updateSidebar();
+    this._updateDashboard();
     this._syncFormula(`${colLetter(c + 1)}${r + 4}`);
   }
 
@@ -224,8 +236,28 @@ export class MinesweeperSheet {
     if (cell.open) return;
     cell.flag = !cell.flag;
     this._paintCell(r, c);
-    this._updateSidebar();
+    this._updateDashboard();
     this._syncFormula(`${colLetter(c + 1)}${r + 4}`);
+  }
+
+  _showChordPreview(r, c) {
+    this._clearChordPreview();
+    if (this.over || this.won) return;
+    const cell = this.cells[r][c];
+    if (!cell.open || cell.adj <= 0) return;
+    this._neighbors(r, c, (nr, nc) => {
+      if (!this.cells[nr][nc].open && !this.cells[nr][nc].flag) {
+        this.tdRefs[nr][nc]?.classList.add('chord-preview');
+        this.previewCoords.push([nr, nc]);
+      }
+    });
+  }
+
+  _clearChordPreview() {
+    for (const [nr, nc] of this.previewCoords) {
+      this.tdRefs[nr]?.[nc]?.classList.remove('chord-preview');
+    }
+    this.previewCoords = [];
   }
 
   _checkWin() {
@@ -248,6 +280,7 @@ export class MinesweeperSheet {
         }
       }
       this.cb.onWin(this.cfg.key, this.elapsed);
+      this.refreshRanking();
     }
   }
 
@@ -279,7 +312,8 @@ export class MinesweeperSheet {
         td.className = cell.exploded ? 'mine-cell mine-hit mine-boom' : 'mine-cell mine-hit';
         td.textContent = this.stealthIcons ? '#REF!' : '✹';
       } else {
-        td.className = `mine-cell mine-open m-n${cell.adj}`;
+        const clickable = cell.adj > 0 ? ' is-clickable' : '';
+        td.className = `mine-cell mine-open m-n${cell.adj}${clickable}`;
         td.textContent = cell.adj > 0 ? String(cell.adj) : '';
       }
     } else if (cell.flag) {
@@ -291,39 +325,70 @@ export class MinesweeperSheet {
     }
   }
 
-  _updateSidebar() {
+  _updateDashboard() {
     const flags = this._countFlags();
     const remaining = this.totalMines - flags;
     const safeTotal = this.rows * this.cols - this.totalMines;
-    const pct = Math.round((this._countOpened() / safeTotal) * 100);
+    const opened = this._countOpened();
+    const pct = Math.round((opened / safeTotal) * 100);
     const best = this.cb.getBest(this.cfg.key);
 
-    const set = (sel, text, cls = null) => {
+    const setText = (sel, txt) => {
       const el = this.container.querySelector(`[data-stat="${sel}"]`);
-      if (!el) return;
-      el.textContent = text;
-      if (cls !== null) el.className = cls;
+      if (el) el.textContent = txt;
     };
 
-    set('mines', String(remaining));
-    set('time', `${this.elapsed}s`);
-    set('progress', `${pct}%`);
-    set('best', best !== null ? `${best}s` : '—');
+    setText('mines', String(remaining));
+    setText('mines-sub', `${flags} marcadas de ${this.totalMines}`);
+    setText('time', formatTime(this.elapsed));
+    setText('progress-pct', `${pct}%`);
+    setText('progress-sub', `${opened} / ${safeTotal} células válidas`);
+    if (!this.benchmark) {
+      setText('best', best !== null ? formatTime(best) : '--:--');
+    }
 
-    if (this.won) {
-      set('status', `Concluída (${this.elapsed}s)`, 'cell-good');
-    } else if (this.over) {
-      set('status', '#REF! Glosa aberta', 'cell-bad');
-    } else if (this.placed) {
-      set('status', 'Em conferência', 'cell-good');
-    } else {
-      set('status', 'Aguardando 1º clique', 'cell-label');
+    const bar = this.container.querySelector('[data-stat="progress-bar"]');
+    if (bar) bar.style.width = `${pct}%`;
+
+    const badge = this.container.querySelector('[data-stat="status-badge"]');
+    if (badge) {
+      if (this.won) {
+        badge.className = 'kpi-badge is-good';
+        badge.textContent = '✓ Aprovada';
+      } else if (this.over) {
+        badge.className = 'kpi-badge is-bad';
+        badge.textContent = '✕ Pendência';
+      } else if (this.placed) {
+        badge.className = 'kpi-badge is-good';
+        badge.textContent = '● Ativa';
+      } else {
+        badge.className = 'kpi-badge';
+        badge.textContent = 'Pronta';
+      }
+    }
+
+    // Inline Executive Result Banner
+    const banner = this.container.querySelector('[data-slot="result-banner"]');
+    if (banner) {
+      if (this.won) {
+        banner.hidden = false;
+        banner.className = 'result-banner is-win';
+        banner.querySelector('[data-slot="banner-msg"]').textContent =
+          `✓ Auditoria aprovada em ${formatTime(this.elapsed)} (${this.elapsed}s) sem nenhuma glosa perdida!`;
+      } else if (this.over) {
+        banner.hidden = false;
+        banner.className = 'result-banner is-loss';
+        banner.querySelector('[data-slot="banner-msg"]').textContent =
+          `⚠ Erro #REF!: uma glosa oculta foi aberta após ${formatTime(this.elapsed)}. Recalcule para tentar de novo!`;
+      } else {
+        banner.hidden = true;
+      }
     }
 
     this.cb.onStatus({
-      state: this.won ? 'Concluído' : this.over ? 'Pendência' : 'Pronto',
+      state: this.won ? 'Concluído' : this.over ? 'Pendência #REF!' : this.placed ? 'Em andamento' : 'Pronto',
       mines: `Glosas: ${remaining}`,
-      time: `Tempo: ${this.elapsed}s`
+      time: `Tempo: ${formatTime(this.elapsed)}`
     });
   }
 
@@ -331,75 +396,145 @@ export class MinesweeperSheet {
     this.lastRef = ref;
     const flags = this._countFlags();
     const endCol = colLetter(this.cols);
-    const endRow = this.rows + 3;
-    this.cb.onFormula(ref, `=CONT.SE(B4:${endCol}${endRow}; "[!]") /* Glosas marcadas: ${flags}/${this.totalMines} */`);
+    const endRow = this.rows + 1;
+    this.cb.onFormula(ref, `=CONT.SE(A2:${endCol}${endRow}; "[!]") /* Glosas sinalizadas: ${flags}/${this.totalMines} */`);
   }
 
   getShareScore() {
     return this.won ? this.elapsed : this.elapsed || 999;
   }
 
-  _buildTableDOM() {
-    const totalCols = this.cols + 4; // A(row idx) + board cols + spacer + 2 sidebar cols
+  _buildWorkspaceDOM() {
     const headers = [];
-    for (let i = 0; i < totalCols; i++) headers.push(colLetter(i));
+    for (let i = 0; i < this.cols; i++) headers.push(colLetter(i));
 
-    const cellW = this.cols >= 24 ? 27 : 32;
-    const colWidths = [36, 26, ...Array(this.cols).fill(cellW), 18, 134, 96];
+    const cellW = this.cols >= 24 ? 28 : this.cols >= 18 ? 31 : 34;
+    const colWidths = [34, ...Array(this.cols).fill(cellW)];
 
-    const benchLabel = this.benchmark ? `Ref. (${escapeHtml(this.benchmark.user)})` : 'Recorde Pessoal';
-    const benchVal = this.benchmark ? `${this.benchmark.score}s` : this.cb.getBest(this.cfg.key) !== null ? `${this.cb.getBest(this.cfg.key)}s` : '—';
+    const best = this.cb.getBest(this.cfg.key);
+    const recordTitle = this.benchmark ? `Benchmark (${escapeHtml(this.benchmark.user)})` : 'Recorde Pessoal';
+    const recordValue = this.benchmark ? formatTime(this.benchmark.score) : best !== null ? formatTime(best) : '--:--';
+    const recordSub = this.benchmark
+      ? `Meta do colega neste lote #${this.seed}`
+      : this.cfg.key === 'diario'
+        ? 'Mesmo tabuleiro p/ toda a equipe hoje'
+        : `Nível: ${this.cfg.title}`;
 
-    const sideRows = [
-      `<td class="cell-label">Status</td><td data-stat="status" class="cell-label">Aguardando</td>`,
-      `<td class="cell-label">Glosas Restantes</td><td data-stat="mines" class="cell-num cell-bold">${this.totalMines}</td>`,
-      `<td class="cell-label">Tempo Decorrido</td><td data-stat="time" class="cell-num cell-bold">0s</td>`,
-      `<td class="cell-label">Concluído</td><td data-stat="progress" class="cell-num">0%</td>`,
-      `<td class="cell-label">${benchLabel}</td><td data-stat="best" class="cell-num ${this.benchmark ? 'cell-warn' : ''}">${benchVal}</td>`,
-      `<td colspan="2"><button type="button" class="cell-btn ${this.flagMode ? 'is-active' : ''}" data-action="flag-toggle">${this.flagMode ? '⚑ Modo: Marcar Glosa [!]' : '🔍 Modo: Auditar Célula'}</button></td>`,
-      `<td colspan="2"><button type="button" class="cell-btn" data-action="reset">↻ Novo Lote (R)</button></td>`,
-      `<td colspan="2"><button type="button" class="cell-btn" data-action="share">↗ Desafiar Colega</button></td>`,
-      `<td class="cell-label">Botão Pânico</td><td class="cell-num cell-bold">ESC</td>`
-    ];
+    const levelListHtml = Object.values(MODES)
+      .map(
+        (m) => `
+        <button type="button" class="level-item ${m.key === this.cfg.key ? 'is-current' : ''}" data-switch-level="${m.key}">
+          <span>${m.title}</span>
+          <small>${m.subtitle}</small>
+        </button>`
+      )
+      .join('');
 
-    let html = `<table class="excel-table"><colgroup>${colWidths.map((w) => `<col style="width:${w}px">`).join('')}</colgroup>`;
-    html += `<thead><tr><th class="corner-th"></th>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
-
-    // Row 1: Title banner
-    html += `<tr><th class="row-num">1</th><td></td><td colspan="${this.cols}" class="cell-sec-head">${this.cfg.label} — LOTE #${this.seed}</td><td></td><td colspan="2" class="cell-sec-head">RESUMO DA CONFERÊNCIA</td></tr>`;
-
-    // Row 2: Column labels
-    html += `<tr><th class="row-num">2</th><td class="cell-col-head">#</td>${Array.from({ length: this.cols }, (_, i) => `<td class="cell-col-head">${i + 1}</td>`).join('')}<td></td>${sideRows[0]}</tr>`;
-
-    // Row 3: Subtitle + second sidebar stat
-    html += `<tr><th class="row-num">3</th><td></td><td colspan="${this.cols}" class="cell-label">1º clique abre área segura • Clique direito (ou F) sinaliza [!] • Clique no número abre vizinhos.</td><td></td>${sideRows[1]}</tr>`;
-
-    // Board Rows (starting at Excel Row 4)
+    let tableHtml = `<table class="excel-table"><colgroup>${colWidths.map((w) => `<col style="width:${w}px">`).join('')}</colgroup>`;
+    tableHtml += `<thead><tr><th class="corner-th"></th>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
     for (let r = 0; r < this.rows; r++) {
-      const sideIdx = r + 2;
-      const sideHtml = sideRows[sideIdx] || `<td></td><td></td>`;
-      html += `<tr><th class="row-num">${r + 4}</th><td class="cell-label" style="text-align:center">${r + 1}</td>`;
+      tableHtml += `<tr><th class="row-num">${r + 1}</th>`;
       for (let c = 0; c < this.cols; c++) {
-        html += `<td class="mine-cell mine-hidden" data-mr="${r}" data-mc="${c}">·</td>`;
+        tableHtml += `<td class="mine-cell mine-hidden" data-mr="${r}" data-mc="${c}">·</td>`;
       }
-      html += `<td></td>${sideHtml}</tr>`;
+      tableHtml += `</tr>`;
     }
+    tableHtml += `</tbody></table>`;
 
-    // Extra empty rows for spreadsheet authenticity
-    const extraStart = this.rows + 4;
-    for (let row = extraStart; row <= Math.max(extraStart + 3, 18); row++) {
-      html += `<tr><th class="row-num">${row}</th>${'<td></td>'.repeat(totalCols)}</tr>`;
-    }
+    this.container.innerHTML = `
+      <!-- Top Executive KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Glosas Restantes</span>
+            <span class="kpi-badge" data-stat="status-badge">Pronta</span>
+          </div>
+          <div class="kpi-value" data-stat="mines">${this.totalMines}</div>
+          <div class="kpi-sub" data-stat="mines-sub">0 marcadas de ${this.totalMines}</div>
+        </div>
 
-    html += `</tbody></table>`;
-    this.container.innerHTML = html;
+        <div class="kpi-card is-blue">
+          <div class="kpi-top">
+            <span class="kpi-label">Cronômetro</span>
+            <span class="kpi-badge">Lote #${this.seed}</span>
+          </div>
+          <div class="kpi-value" data-stat="time">00:00</div>
+          <div class="kpi-sub">Inicia no 1º clique seguro</div>
+        </div>
 
-    // Cache cell refs & bind fast delegated events
+        <div class="kpi-card is-amber">
+          <div class="kpi-top">
+            <span class="kpi-label">Conferência</span>
+            <span class="kpi-badge is-good" data-stat="progress-pct">0%</span>
+          </div>
+          <div class="mini-progress-track"><div class="mini-progress-fill" data-stat="progress-bar"></div></div>
+          <div class="kpi-sub" data-stat="progress-sub">0 / ${this.rows * this.cols - this.totalMines} células válidas</div>
+        </div>
+
+        <div class="kpi-card is-navy">
+          <div class="kpi-top">
+            <span class="kpi-label">${recordTitle}</span>
+            <span class="kpi-badge ${this.benchmark ? 'is-warn' : ''}">${this.benchmark ? 'Desafio' : 'Melhor'}</span>
+          </div>
+          <div class="kpi-value" data-stat="best">${recordValue}</div>
+          <div class="kpi-sub">${recordSub}</div>
+        </div>
+      </div>
+
+      <!-- Inline Win/Loss Banner -->
+      <div class="result-banner" data-slot="result-banner" hidden>
+        <span data-slot="banner-msg"></span>
+        <div class="banner-actions">
+          <button type="button" class="btn-secondary" data-action="share">↗ Desafiar Colega</button>
+          <button type="button" class="btn-primary" data-action="reset">↻ Novo Lote (R)</button>
+        </div>
+      </div>
+
+      <!-- 2-Column Executive Workspace -->
+      <div class="workspace-split">
+        <div class="sheet-card">
+          <div class="sheet-card-header">
+            <div class="sheet-card-title">
+              <span>${this.cfg.title.toUpperCase()}</span>
+              <span class="sheet-card-tag">${this.cfg.subtitle}</span>
+            </div>
+            <div class="sheet-card-actions">
+              <button type="button" class="card-mini-btn ${this.flagMode ? 'is-active' : ''}" data-action="flag-toggle">${this.flagMode ? '⚑ Bandeira ATIVA' : '⚑ Modo Bandeira (F)'}</button>
+              <button type="button" class="card-mini-btn" data-action="reset">↻ Novo Lote</button>
+              <button type="button" class="card-mini-btn" data-action="share">↗ Desafiar</button>
+            </div>
+          </div>
+          <div class="table-scroll">${tableHtml}</div>
+        </div>
+
+        <aside class="side-panel" aria-label="Painel auxiliar de auditoria">
+          <div class="side-card">
+            <h3>Níveis de Auditoria</h3>
+            <div class="level-list">${levelListHtml}</div>
+          </div>
+
+          <div class="side-card">
+            <h3>Ranking do Setor</h3>
+            <div data-slot="sidebar-ranking">${this.cb.renderRankingHTML(this.cfg.key)}</div>
+          </div>
+
+          <div class="side-card">
+            <h3>Atalhos Rápidos</h3>
+            <ul class="shortcut-list">
+              <li><span>Abrir célula / vizinhos</span><kbd>Clique Esq</kbd></li>
+              <li><span>Marcar glosa [!]</span><kbd>Clique Dir / F</kbd></li>
+              <li><span>Novo tabuleiro</span><kbd>R</kbd></li>
+              <li><span>Modo Chefe (Orçamento)</span><kbd>ESC</kbd></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    `;
+
+    // Cache cell refs
     this.tdRefs = Array.from({ length: this.rows }, () => Array(this.cols));
     this.container.querySelectorAll('[data-mr]').forEach((td) => {
-      const r = Number(td.dataset.mr);
-      const c = Number(td.dataset.mc);
-      this.tdRefs[r][c] = td;
+      this.tdRefs[Number(td.dataset.mr)][Number(td.dataset.mc)] = td;
     });
 
     const table = this.container.querySelector('table');
@@ -419,24 +554,32 @@ export class MinesweeperSheet {
       this.toggleFlag(Number(td.dataset.mr), Number(td.dataset.mc));
     });
 
-    table.addEventListener('auxclick', (e) => {
-      if (e.button !== 1) return;
+    table.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
       const td = e.target.closest('[data-mr]');
       if (!td) return;
-      e.preventDefault();
-      this.openCell(Number(td.dataset.mr), Number(td.dataset.mc));
+      this._showChordPreview(Number(td.dataset.mr), Number(td.dataset.mc));
     });
 
-    const flagBtn = this.container.querySelector('[data-action="flag-toggle"]');
-    if (flagBtn) flagBtn.addEventListener('click', () => this.cb.onToggleFlagMode());
-    const resetBtn = this.container.querySelector('[data-action="reset"]');
-    if (resetBtn) resetBtn.addEventListener('click', () => this.cb.onRestart());
-    const shareBtn = this.container.querySelector('[data-action="share"]');
-    if (shareBtn) shareBtn.addEventListener('click', () => this.cb.onOpenShare());
+    table.addEventListener('mouseup', () => this._clearChordPreview());
+    table.addEventListener('mouseleave', () => this._clearChordPreview());
+
+    this.container.querySelectorAll('[data-action="flag-toggle"]').forEach((btn) =>
+      btn.addEventListener('click', () => this.cb.onToggleFlagMode())
+    );
+    this.container.querySelectorAll('[data-action="reset"]').forEach((btn) =>
+      btn.addEventListener('click', () => this.cb.onRestart())
+    );
+    this.container.querySelectorAll('[data-action="share"]').forEach((btn) =>
+      btn.addEventListener('click', () => this.cb.onOpenShare())
+    );
+    this.container.querySelectorAll('[data-switch-level]').forEach((btn) =>
+      btn.addEventListener('click', () => this.cb.onSwitchSheet(btn.dataset.switchLevel))
+    );
   }
 }
 
-// Realistic Q4 Financial Budget Report (Boss Key / ESC!)
+// Upgraded Realistic Executive Q4 Financial Dashboard (Boss Key / ESC!)
 export function renderResumoExecutivo(container) {
   const rows = [
     ['Operações & Logística', 145000, 141200, 'Dentro do teto previsto', 97],
@@ -451,23 +594,22 @@ export function renderResumoExecutivo(container) {
 
   const totalOrc = rows.reduce((s, r) => s + r[1], 0);
   const totalReal = rows.reduce((s, r) => s + r[2], 0);
+  const economy = totalOrc - totalReal;
   const totalVar = (((totalReal - totalOrc) / totalOrc) * 100).toFixed(1).replace('.', ',');
 
-  const headers = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-  const colWidths = [36, 210, 115, 115, 92, 125, 220, 96];
+  const headers = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const colWidths = [34, 215, 118, 118, 90, 130, 230, 96];
 
-  let html = `<table class="excel-table"><colgroup>${colWidths.map((w) => `<col style="width:${w}px">`).join('')}</colgroup>`;
-  html += `<thead><tr><th class="corner-th"></th>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
-
-  html += `<tr><th class="row-num">1</th><td colspan="7" class="cell-sec-head">RELATÓRIO EXECUTIVO DE EXECUÇÃO ORÇAMENTÁRIA — 4º TRIMESTRE / 2026 (CONSOLIDADO)</td></tr>`;
-  html += `<tr><th class="row-num">2</th><td class="cell-col-head">Centro de Custo</td><td class="cell-col-head">Orçado (R$)</td><td class="cell-col-head">Realizado (R$)</td><td class="cell-col-head">Desvio (%)</td><td class="cell-col-head">Execução</td><td class="cell-col-head">Observações da Controladoria</td><td class="cell-col-head">Status</td></tr>`;
+  let tableHtml = `<table class="excel-table"><colgroup>${colWidths.map((w) => `<col style="width:${w}px">`).join('')}</colgroup>`;
+  tableHtml += `<thead><tr><th class="corner-th"></th>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+  tableHtml += `<tr><th class="row-num">1</th><td class="cell-col-head">Centro de Custo</td><td class="cell-col-head">Orçado (R$)</td><td class="cell-col-head">Realizado (R$)</td><td class="cell-col-head">Desvio (%)</td><td class="cell-col-head">Execução</td><td class="cell-col-head">Observações da Controladoria</td><td class="cell-col-head">Status</td></tr>`;
 
   rows.forEach(([dept, orc, real, obs, pct], idx) => {
     const diff = (((real - orc) / orc) * 100).toFixed(1).replace('.', ',');
     const isOver = real > orc;
-    html += `<tr>
-      <th class="row-num">${idx + 3}</th>
-      <td>${dept}</td>
+    tableHtml += `<tr>
+      <th class="row-num">${idx + 2}</th>
+      <td class="cell-bold">${dept}</td>
       <td class="cell-num">${formatBRL(orc)}</td>
       <td class="cell-num">${formatBRL(real)}</td>
       <td class="cell-num ${isOver ? 'cell-warn' : 'cell-good'}">${isOver ? '+' : ''}${diff}%</td>
@@ -477,26 +619,52 @@ export function renderResumoExecutivo(container) {
     </tr>`;
   });
 
-  html += `<tr>
-    <th class="row-num">11</th>
+  tableHtml += `<tr>
+    <th class="row-num">10</th>
     <td class="cell-bold">TOTAL CONSOLIDADO Q4</td>
     <td class="cell-num cell-bold">${formatBRL(totalOrc)}</td>
     <td class="cell-num cell-bold">${formatBRL(totalReal)}</td>
     <td class="cell-num cell-good cell-bold">${totalVar}%</td>
-    <td class="cell-num cell-bold">97,8%</td>
-    <td class="cell-label">Economia acumulada de ${formatBRL(totalOrc - totalReal)}</td>
+    <td class="cell-num cell-bold">97,9%</td>
+    <td class="cell-label">Economia acumulada de ${formatBRL(economy)}</td>
     <td class="cell-good cell-bold">Aprovado</td>
   </tr>`;
 
-  html += `<tr><th class="row-num">12</th><td colspan="7"></td></tr>`;
-  html += `<tr><th class="row-num">13</th><td colspan="4" class="cell-sec-head">RESUMO DE PREMISSAS MACROECONÔMICAS</td><td colspan="3" class="cell-sec-head">GOVERNANÇA</td></tr>`;
-  html += `<tr><th class="row-num">14</th><td class="cell-label">Taxa de Reajuste Contratual</td><td class="cell-num">4,45% a.a.</td><td class="cell-label">Câmbio Projetado</td><td class="cell-num">R$ 5,42</td><td class="cell-label">Última Revisão</td><td colspan="2">Controladoria Interna — Q4/2026</td></tr>`;
-  html += `<tr><th class="row-num">15</th><td class="cell-label">Margem Operacional Alvo</td><td class="cell-num">22,0%</td><td class="cell-label">Margem Realizada</td><td class="cell-num cell-good">23,4%</td><td class="cell-label">Aprovação Diretoria</td><td colspan="2" class="cell-good">Validado sem ressalvas</td></tr>`;
+  tableHtml += `</tbody></table>`;
 
-  for (let r = 16; r <= 20; r++) {
-    html += `<tr><th class="row-num">${r}</th>${'<td></td>'.repeat(7)}</tr>`;
-  }
+  container.innerHTML = `
+    <div class="kpi-strip">
+      <div class="kpi-card is-navy">
+        <div class="kpi-top"><span class="kpi-label">Orçado Q4 / 2026</span><span class="kpi-badge">Meta</span></div>
+        <div class="kpi-value">${formatBRL(totalOrc)}</div>
+        <div class="kpi-sub">8 centros de custo consolidados</div>
+      </div>
+      <div class="kpi-card is-blue">
+        <div class="kpi-top"><span class="kpi-label">Realizado Q4</span><span class="kpi-badge is-good">97,9%</span></div>
+        <div class="kpi-value">${formatBRL(totalReal)}</div>
+        <div class="kpi-sub">Fechamento preliminar controladoria</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Economia Gerada</span><span class="kpi-badge is-good">${totalVar}%</span></div>
+        <div class="kpi-value">${formatBRL(economy)}</div>
+        <div class="kpi-sub">Abaixo do teto orçamentário</div>
+      </div>
+      <div class="kpi-card is-amber">
+        <div class="kpi-top"><span class="kpi-label">Margem Operacional</span><span class="kpi-badge is-good">+1,4 p.p.</span></div>
+        <div class="kpi-value">23,4%</div>
+        <div class="kpi-sub">Alvo trimestral: 22,0%</div>
+      </div>
+    </div>
 
-  html += `</tbody></table>`;
-  container.innerHTML = html;
+    <div class="sheet-card">
+      <div class="sheet-card-header">
+        <div class="sheet-card-title">
+          <span>RELATÓRIO EXECUTIVO DE EXECUÇÃO ORÇAMENTÁRIA — Q4 / 2026</span>
+          <span class="sheet-card-tag">Controladoria Interna</span>
+        </div>
+        <span class="sheet-card-tag">Validado sem ressalvas</span>
+      </div>
+      <div class="table-scroll">${tableHtml}</div>
+    </div>
+  `;
 }

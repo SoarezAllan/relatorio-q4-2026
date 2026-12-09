@@ -3,31 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Auditoria_Fiscal_Q4_2026.xlsx — Planilha de conferência fiscal e acompanhamento orçamentário." />
-  <title>Auditoria_Fiscal_Q4_2026.xlsx — SheetPro</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='3' fill='%23188038'/%3E%3Crect x='5' y='6' width='14' height='2.2' fill='%23ffffff'/%3E%3Crect x='5' y='10.5' width='6' height='2' fill='%23d9ead3'/%3E%3Crect x='13' y='10.5' width='6' height='2' fill='%23d9ead3'/%3E%3Crect x='5' y='14.5' width='6' height='2' fill='%23d9ead3'/%3E%3Crect x='13' y='14.5' width='6' height='2' fill='%23d9ead3'/%3E%3C/svg%3E" />
+  <meta name="description" content="Auditoria_Fiscal_Q4_2026.xlsx — Painel de conferência fiscal e execução orçamentária." />
+  <title>Auditoria_Fiscal_Q4_2026.xlsx — SheetPro 365</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='4' fill='%23107c41'/%3E%3Crect x='5' y='6' width='14' height='2.2' fill='%23ffffff'/%3E%3Crect x='5' y='10.5' width='6' height='2' fill='%23bbf7d0'/%3E%3Crect x='13' y='10.5' width='6' height='2' fill='%23bbf7d0'/%3E%3Crect x='5' y='14.5' width='6' height='2' fill='%23bbf7d0'/%3E%3Crect x='13' y='14.5' width='6' height='2' fill='%23bbf7d0'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="sheet-app">
-    <!-- Top Chrome -->
+    <!-- Top Executive Ribbon Header (Excel 365 inspired) -->
     <header class="app-header">
       <div class="doc-identity">
         <div class="sheet-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="24" height="24">
-            <rect x="2" y="2" width="20" height="20" rx="3" fill="#188038" />
-            <rect x="6" y="7" width="12" height="2" fill="#fff" />
-            <rect x="6" y="11" width="5" height="2" fill="#d9ead3" />
-            <rect x="13" y="11" width="5" height="2" fill="#d9ead3" />
-            <rect x="6" y="15" width="5" height="2" fill="#d9ead3" />
-            <rect x="13" y="15" width="5" height="2" fill="#d9ead3" />
+          <svg viewBox="0 0 24 24" width="26" height="26">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#107c41" />
+            <rect x="6" y="7" width="12" height="2" rx="1" fill="#ffffff" />
+            <rect x="6" y="11" width="5" height="2" rx="1" fill="#bbf7d0" />
+            <rect x="13" y="11" width="5" height="2" rx="1" fill="#bbf7d0" />
+            <rect x="6" y="15" width="5" height="2" rx="1" fill="#bbf7d0" />
+            <rect x="13" y="15" width="5" height="2" rx="1" fill="#bbf7d0" />
           </svg>
         </div>
 
         <div class="doc-meta">
           <div class="doc-title-row">
             <h1 class="doc-title">Auditoria_Fiscal_Q4_2026.xlsx</h1>
-            <span class="save-badge">Salvo na nuvem</span>
+            <span class="save-badge">✓ Sincronizado</span>
           </div>
           <nav class="menu-bar" aria-label="Menu da planilha">
             <button type="button" class="menu-item" id="menu-file">Arquivo</button>
@@ -42,7 +42,8 @@
       <div class="header-actions">
         <button type="button" class="boss-pill" id="btn-boss-key" title="Alternar imediatamente para o Resumo Executivo (ESC)">
           <span class="dot-live" aria-hidden="true"></span>
-          Resumo (ESC)
+          <span>Resumo Executivo</span>
+          <kbd>ESC</kbd>
         </button>
         <button type="button" class="share-btn" id="btn-share" title="Desafiar colegas no mesmo tabuleiro">
           <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M15 8a3 3 0 1 0-2.83-4H12a3 3 0 0 0 .17 1L7.91 7.13a3 3 0 0 0-4.91 2.37 3 3 0 0 0 4.91 2.37l4.26 2.13A3 3 0 1 0 13 12.17l-4.26-2.13c.17-.33.26-.68.26-1.04s-.09-.71-.26-1.04L13 5.83A2.99 2.99 0 0 0 15 8Z"/></svg>
@@ -54,24 +55,25 @@
       </div>
     </header>
 
-    <!-- Ribbon Toolbar -->
+    <!-- Sleek Action Toolbar -->
     <div class="toolbar" role="toolbar" aria-label="Barra de ferramentas">
       <div class="tb-group">
-        <button type="button" class="tb-btn" id="tb-recalc" title="Novo tabuleiro (R)">↻ Novo Lote (R)</button>
+        <button type="button" class="tb-btn tb-btn-accent" id="tb-recalc" title="Gerar novo tabuleiro (R)">↻ Novo Lote</button>
         <button type="button" class="tb-btn" id="tb-flag-mode" aria-pressed="false" title="Alternar entre Auditar e Marcar Glosa (F)">⚑ Marcar Glosa (F)</button>
         <button type="button" class="tb-btn" id="tb-stealth-icons" aria-pressed="true" title="Alternar símbolos discretos ([!] / #REF!) ou clássicos (⚑ / ✹)">🕶 Visual Discreto</button>
       </div>
       <div class="tb-sep" aria-hidden="true"></div>
       <div class="tb-group tb-decor" aria-hidden="true">
-        <span class="tb-fake">Arial</span>
-        <span class="tb-fake">10</span>
+        <span class="tb-fake">Calibri</span>
+        <span class="tb-fake">11</span>
         <span class="tb-fake"><b>N</b></span>
+        <span class="tb-fake"><i>I</i></span>
         <span class="tb-fake">R$</span>
         <span class="tb-fake">%</span>
       </div>
       <div class="tb-sep" aria-hidden="true"></div>
       <div class="tb-group">
-        <span class="tb-hint" id="context-hint">Clique esq: abre | Clique dir ou F: bandeira [!] | Clique no número: abre vizinhos | ESC: Chefe</span>
+        <span class="tb-hint" id="context-hint">Clique esq: abre • Clique dir / F: marca [!] • Clique no número: abre vizinhos</span>
       </div>
     </div>
 
@@ -82,26 +84,26 @@
       <div class="fx-input" id="formula-display">=CONT.SE(B4:Q15; "[!]")</div>
     </div>
 
-    <!-- Main Spreadsheet Viewport -->
+    <!-- Main Executive Workspace -->
     <main class="sheet-viewport">
       <section role="tabpanel" id="panel-padrao" aria-labelledby="tab-padrao">
-        <div class="sheet-grid-wrap" id="board-padrao"></div>
+        <div class="workspace-body" id="board-padrao"></div>
       </section>
 
       <section role="tabpanel" id="panel-rapida" aria-labelledby="tab-rapida" hidden>
-        <div class="sheet-grid-wrap" id="board-rapida"></div>
+        <div class="workspace-body" id="board-rapida"></div>
       </section>
 
       <section role="tabpanel" id="panel-completa" aria-labelledby="tab-completa" hidden>
-        <div class="sheet-grid-wrap" id="board-completa"></div>
+        <div class="workspace-body" id="board-completa"></div>
       </section>
 
       <section role="tabpanel" id="panel-diario" aria-labelledby="tab-diario" hidden>
-        <div class="sheet-grid-wrap" id="board-diario"></div>
+        <div class="workspace-body" id="board-diario"></div>
       </section>
 
       <section role="tabpanel" id="panel-resumo" aria-labelledby="tab-resumo" hidden>
-        <div class="sheet-grid-wrap" id="board-resumo"></div>
+        <div class="workspace-body" id="board-resumo"></div>
       </section>
     </main>
 
@@ -109,17 +111,17 @@
     <footer class="sheet-footer">
       <div class="sheet-tabs-bar">
         <div class="sheet-tabs" role="tablist" aria-label="Abas da planilha" id="sheet-tablist">
-          <button type="button" role="tab" id="tab-padrao" data-sheet="padrao" aria-selected="true" tabindex="0">Auditoria_Padrao (12×16)</button>
-          <button type="button" role="tab" id="tab-rapida" data-sheet="rapida" aria-selected="false" tabindex="-1">Auditoria_Rapida (9×9)</button>
-          <button type="button" role="tab" id="tab-completa" data-sheet="completa" aria-selected="false" tabindex="-1">Auditoria_Completa (16×26)</button>
-          <button type="button" role="tab" id="tab-diario" data-sheet="diario" aria-selected="false" tabindex="-1">Lote_Diario (Equipe)</button>
+          <button type="button" role="tab" id="tab-padrao" data-sheet="padrao" aria-selected="true" tabindex="0">Auditoria_Padrao</button>
+          <button type="button" role="tab" id="tab-rapida" data-sheet="rapida" aria-selected="false" tabindex="-1">Auditoria_Rapida</button>
+          <button type="button" role="tab" id="tab-completa" data-sheet="completa" aria-selected="false" tabindex="-1">Auditoria_Completa</button>
+          <button type="button" role="tab" id="tab-diario" data-sheet="diario" aria-selected="false" tabindex="-1">Lote_Diario</button>
           <button type="button" role="tab" id="tab-resumo" data-sheet="resumo" aria-selected="false" tabindex="-1">Resumo_Executivo</button>
         </div>
 
         <div class="status-metrics" id="status-bar" aria-live="polite">
-          <span id="status-state">Pronto</span>
+          <span class="status-chip" id="status-state">Pronto</span>
           <span id="status-mines">Glosas: 32</span>
-          <span id="status-time">Tempo: 0s</span>
+          <span id="status-time">Tempo: 00:00</span>
           <span>Lote: <strong id="status-seed">20261209</strong></span>
         </div>
       </div>
@@ -139,7 +141,7 @@
       </div>
 
       <div class="share-box">
-        <div class="share-box-title">Relatório disfarçado para Teams / WhatsApp (mesmo campo minado para seu colega!)</div>
+        <div class="share-box-title">Relatório disfarçado para Teams / WhatsApp (mesmo tabuleiro para seu colega!)</div>
         <textarea id="share-preview" readonly rows="4"></textarea>
         <div class="share-actions">
           <button type="button" class="btn-primary" id="btn-copy-report">Copiar relatório com link do desafio</button>
@@ -166,35 +168,35 @@
   <!-- Help Dialog -->
   <dialog id="help-dialog" class="corp-dialog" closedby="any" aria-labelledby="help-dialog-title">
     <div class="dialog-head">
-      <h2 id="help-dialog-title">Manual de Auditoria (Campo Minado Disfarçado)</h2>
+      <h2 id="help-dialog-title">Manual de Auditoria — Campo Minado Corporativo</h2>
       <button type="button" class="dlg-close" data-close-dialog aria-label="Fechar">✕</button>
     </div>
     <div class="dialog-body">
       <p class="dlg-intro">
-        Um <strong>Campo Minado completo</strong> camuflado como planilha corporativa para jogar em silêncio no trabalho e disputar tempos com colegas.
+        Um <strong>Campo Minado completo</strong> camuflado como dashboard executivo de Excel para jogar em silêncio no trabalho e disputar tempos com colegas.
       </p>
 
       <div class="manual-grid">
         <div class="manual-card">
           <h4>Como jogar</h4>
-          <p><strong>Clique esquerdo</strong> abre a célula. O número mostra quantas glosas (minas) existem nas 8 células vizinhas. O 1º clique sempre abre uma área segura.</p>
+          <p><strong>Clique esquerdo</strong> abre a célula. O número indica quantas glosas (minas) há nas 8 vizinhas. O 1º clique sempre abre uma área segura.</p>
         </div>
         <div class="manual-card">
           <h4>Marcar Glosa (Bandeira)</h4>
-          <p><strong>Clique direito</strong> marca ou desmarca <code>[!]</code>. No notebook/touch, aperte <kbd>F</kbd> ou clique em <em>Marcar Glosa</em> na barra superior.</p>
+          <p><strong>Clique direito</strong> marca <code>[!]</code>. No notebook ou touch, aperte <kbd>F</kbd> ou clique em <em>Marcar Glosa</em>.</p>
         </div>
         <div class="manual-card">
           <h4>Abertura Rápida (Chord)</h4>
-          <p>Quando marcar todas as glosas ao redor de um número, <strong>clique no número</strong> para abrir todas as células vizinhas seguras de uma só vez!</p>
+          <p>Quando marcar as glosas ao redor de um número, <strong>clique no número</strong> para abrir todas as células vizinhas seguras de uma vez!</p>
         </div>
         <div class="manual-card">
           <h4>Disputa com Colegas</h4>
-          <p>Use a aba <strong>Lote_Diario</strong> (mesmo tabuleiro todo dia) ou clique em <strong>Compartilhar</strong> para enviar o link exato da sua partida no Teams/WhatsApp.</p>
+          <p>Use a aba <strong>Lote_Diario</strong> (mesmo campo todo dia) ou clique em <strong>Compartilhar</strong> para enviar o link exato no Teams/WhatsApp.</p>
         </div>
       </div>
 
       <div class="boss-tip">
-        <strong>Botão Pânico (Modo Chefe):</strong> Pressione <kbd>ESC</kbd> a qualquer instante para pausar o relógio e mostrar instantaneamente a aba <strong>Resumo_Executivo</strong> com o orçamento Q4. Pressione <kbd>ESC</kbd> novamente para continuar sua partida!
+        <strong>Botão Pânico (Modo Chefe):</strong> Pressione <kbd>ESC</kbd> a qualquer instante para pausar o relógio e mostrar instantaneamente a aba <strong>Resumo_Executivo</strong> com o orçamento Q4. Pressione <kbd>ESC</kbd> novamente para continuar!
       </div>
 
       <div class="dialog-foot">

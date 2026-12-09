@@ -1,4 +1,4 @@
-// Main Controller for Stealth Minesweeper Spreadsheet (Auditoria_Fiscal_Q4_2026.xlsx)
+// Main Controller for Stealth Minesweeper BI Dashboard (Auditoria_Fiscal_Q4_2026.xlsx)
 
 import {
   getTodaySeed,
@@ -9,7 +9,7 @@ import {
   parseChallengeCode,
   escapeHtml
 } from './utils.js';
-import { MODES, MinesweeperSheet, renderResumoExecutivo } from './minesweeper.js';
+import { MODES, MinesweeperSheet, renderResumoExecutivo, formatTime } from './minesweeper.js';
 
 const store = loadStore();
 const dailySeed = getTodaySeed();
@@ -76,6 +76,31 @@ function attachDialogFallback(dialog) {
 attachDialogFallback(shareDialog);
 attachDialogFallback(helpDialog);
 
+function renderRankingHTML(targetAba) {
+  const relevant = store.ranking
+    .filter((r) => r.aba === targetAba)
+    .slice()
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 6);
+
+  if (!relevant.length) {
+    return `<p style="margin:0;font-size:11.5px;color:#64748b;line-height:1.4;">Conclua um lote ou importe o código de um colega em <strong>Compartilhar</strong> para abrir o ranking.</p>`;
+  }
+
+  return `
+    <table class="rank-table">
+      <thead><tr><th>#</th><th>Colaborador</th><th>Tempo</th></tr></thead>
+      <tbody>
+        ${relevant
+          .map(
+            (r, i) =>
+              `<tr><td>${i + 1}º</td><td>${escapeHtml(r.user)}</td><td><strong>${formatTime(r.score)}</strong></td></tr>`
+          )
+          .join('')}
+      </tbody>
+    </table>`;
+}
+
 const callbacks = {
   onFormula(ref, formula) {
     activeCellRef.textContent = ref;
@@ -88,7 +113,7 @@ const callbacks = {
   },
   onTick(key, elapsed) {
     if (key === activeSheet) {
-      statusTime.textContent = `Tempo: ${elapsed}s`;
+      statusTime.textContent = `Tempo: ${formatTime(elapsed)}`;
     }
   },
   onWin(key, elapsed) {
@@ -102,6 +127,7 @@ const callbacks = {
   getBest(key) {
     return store.best[key] ?? null;
   },
+  renderRankingHTML,
   onRestart() {
     restartCurrentBoard();
   },
@@ -110,6 +136,9 @@ const callbacks = {
   },
   onOpenShare() {
     openShareModal();
+  },
+  onSwitchSheet(sheetKey) {
+    selectSheet(sheetKey);
   }
 };
 
@@ -135,31 +164,9 @@ function recordRanking(aba, seed, score, user) {
   saveStore(store);
 }
 
-function renderRankingTable() {
+function renderModalRankingTable() {
   const targetAba = activeSheet === 'resumo' ? previousGameSheet : activeSheet;
-  const relevant = store.ranking
-    .filter((r) => r.aba === targetAba)
-    .slice()
-    .sort((a, b) => a.score - b.score)
-    .slice(0, 8);
-
-  if (!relevant.length) {
-    rankingContainer.innerHTML = `<p style="margin:0;font-size:12px;color:#5f6368;">Nenhum tempo concluído nesta aba ainda. Complete a auditoria ou importe o código de um colega!</p>`;
-    return;
-  }
-
-  rankingContainer.innerHTML = `
-    <table class="rank-table">
-      <thead><tr><th>#</th><th>Colaborador</th><th>Lote</th><th>Tempo</th></tr></thead>
-      <tbody>
-        ${relevant
-          .map(
-            (r, i) =>
-              `<tr><td>${i + 1}º</td><td>${escapeHtml(r.user)}</td><td>#${r.seed}</td><td><strong>${r.score}s</strong></td></tr>`
-          )
-          .join('')}
-      </tbody>
-    </table>`;
+  rankingContainer.innerHTML = renderRankingHTML(targetAba);
 }
 
 // --- Tabs & Boss Key ---
@@ -190,17 +197,18 @@ function selectSheet(sheetKey, focusTab = false) {
   }
 
   if (sheetKey === 'resumo') {
-    activeCellRef.textContent = 'C11';
-    formulaDisplay.textContent = '=SOMA(C3:C10)';
+    activeCellRef.textContent = 'C10';
+    formulaDisplay.textContent = '=SOMA(C2:C9)';
     statusState.textContent = 'Aprovado';
-    statusMines.textContent = 'Soma: R$ 575.000';
-    statusTime.textContent = 'Execução: 97,8%';
-    document.title = 'Orcamento_Q4_2026_FINAL.xlsx — SheetPro';
+    statusMines.textContent = 'Realizado: R$ 575.000';
+    statusTime.textContent = 'Execução: 97,9%';
+    document.title = 'Orcamento_Q4_2026_FINAL.xlsx — SheetPro 365';
   } else {
     const b = boards[sheetKey];
     statusSeed.textContent = String(b.seed);
-    b._updateSidebar();
+    b._updateDashboard();
     b._syncFormula(b.lastRef);
+    b.refreshRanking();
     document.title = `${sheetKey.toUpperCase()} — Auditoria_Fiscal_Q4_2026.xlsx`;
   }
 }
@@ -267,7 +275,7 @@ function updateSharePreview() {
   const url = `${baseUrl}?aba=${targetAba}&seed=${b.seed}&ref=${score}&por=${encodeURIComponent(user)}`;
 
   const statusMsg = b.won
-    ? `auditoria (${targetAba}) concluída em ${score}s`
+    ? `auditoria (${targetAba}) concluída em ${formatTime(score)}`
     : `lote de auditoria (${targetAba}) em andamento`;
 
   sharePreview.value =
@@ -282,7 +290,7 @@ function openShareModal() {
   copyFeedback.textContent = '';
   importFeedback.textContent = '';
   updateSharePreview();
-  renderRankingTable();
+  renderModalRankingTable();
   shareDialog.showModal();
 }
 
@@ -310,15 +318,15 @@ btnCopyReport.addEventListener('click', async () => {
 btnImportCode.addEventListener('click', () => {
   const parsed = parseChallengeCode(inputImportCode.value);
   if (!parsed || !boards[parsed.aba]) {
-    importFeedback.style.color = '#c5221f';
+    importFeedback.style.color = '#b91c1c';
     importFeedback.textContent = 'Código inválido. Use o formato REF-DIARIO-20261209-48-ANA.';
     return;
   }
   recordRanking(parsed.aba, parsed.seed, parsed.score, parsed.user);
-  importFeedback.style.color = '#188038';
-  importFeedback.textContent = `Tempo de ${parsed.user} (${parsed.score}s) importado! Abrindo lote #${parsed.seed}...`;
+  importFeedback.style.color = '#107c41';
+  importFeedback.textContent = `Tempo de ${parsed.user} (${formatTime(parsed.score)}) importado! Abrindo lote #${parsed.seed}...`;
   inputImportCode.value = '';
-  renderRankingTable();
+  renderModalRankingTable();
   boards[parsed.aba].init(parsed.seed, { user: parsed.user, score: parsed.score }, stealthIcons, flagMode);
   selectSheet(parsed.aba);
 });
