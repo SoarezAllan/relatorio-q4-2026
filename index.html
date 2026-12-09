@@ -7,6 +7,7 @@
   <title>Auditoria_Fiscal_Q4_2026.xlsx — SheetPro 365</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='4' fill='%23107c41'/%3E%3Crect x='5' y='6' width='14' height='2.2' fill='%23ffffff'/%3E%3Crect x='5' y='10.5' width='6' height='2' fill='%23bbf7d0'/%3E%3Crect x='13' y='10.5' width='6' height='2' fill='%23bbf7d0'/%3E%3Crect x='5' y='14.5' width='6' height='2' fill='%23bbf7d0'/%3E%3Crect x='13' y='14.5' width='6' height='2' fill='%23bbf7d0'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
 <body>
   <div class="sheet-app">
@@ -60,7 +61,7 @@
       <div class="tb-group">
         <button type="button" class="tb-btn tb-btn-accent" id="tb-recalc" title="Gerar novo tabuleiro (R)">↻ Novo Lote</button>
         <button type="button" class="tb-btn" id="tb-flag-mode" aria-pressed="false" title="Alternar entre Auditar e Marcar Glosa (F)">⚑ Marcar Glosa (F)</button>
-        <button type="button" class="tb-btn" id="tb-stealth-icons" aria-pressed="true" title="Alternar símbolos discretos ([!] / #REF!) ou clássicos (⚑ / ✹)">🕶 Visual Discreto</button>
+        <button type="button" class="tb-btn" id="tb-stealth-icons" aria-pressed="false" title="Alternar entre bonequinhos do Bomberman ou símbolos 100% discretos ([3] / PEND)">💣 Bonequinhos</button>
       </div>
       <div class="tb-sep" aria-hidden="true"></div>
       <div class="tb-group tb-decor" aria-hidden="true">
@@ -86,12 +87,12 @@
 
     <!-- Main Executive Workspace -->
     <main class="sheet-viewport">
-      <section role="tabpanel" id="panel-campanha" aria-labelledby="tab-campanha">
-        <div class="workspace-body" id="board-campanha"></div>
+      <section role="tabpanel" id="panel-arena" aria-labelledby="tab-arena">
+        <div class="workspace-body" id="board-arena"></div>
       </section>
 
-      <section role="tabpanel" id="panel-arena" aria-labelledby="tab-arena" hidden>
-        <div class="workspace-body" id="board-arena"></div>
+      <section role="tabpanel" id="panel-campanha" aria-labelledby="tab-campanha" hidden>
+        <div class="workspace-body" id="board-campanha"></div>
       </section>
 
       <section role="tabpanel" id="panel-padrao" aria-labelledby="tab-padrao" hidden>
@@ -111,8 +112,8 @@
     <footer class="sheet-footer">
       <div class="sheet-tabs-bar">
         <div class="sheet-tabs" role="tablist" aria-label="Abas da planilha" id="sheet-tablist">
-          <button type="button" role="tab" id="tab-campanha" data-sheet="campanha" aria-selected="true" tabindex="0">Expurgo_Campanha</button>
-          <button type="button" role="tab" id="tab-arena" data-sheet="arena" aria-selected="false" tabindex="-1">Arena_Equipe (4P)</button>
+          <button type="button" role="tab" id="tab-arena" data-sheet="arena" aria-selected="true" tabindex="0">Arena_Online (4P)</button>
+          <button type="button" role="tab" id="tab-campanha" data-sheet="campanha" aria-selected="false" tabindex="-1">Expurgo_Campanha</button>
           <button type="button" role="tab" id="tab-padrao" data-sheet="padrao" aria-selected="false" tabindex="-1">Auditoria_Minas</button>
           <button type="button" role="tab" id="tab-diario" data-sheet="diario" aria-selected="false" tabindex="-1">Lote_Diario</button>
           <button type="button" role="tab" id="tab-resumo" data-sheet="resumo" aria-selected="false" tabindex="-1">Resumo_Executivo</button>

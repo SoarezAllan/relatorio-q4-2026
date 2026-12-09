@@ -808,6 +808,179 @@ body {
   text-align: center;
 }
 
+/* ==================== CLASSIC BOMBERMAN SVG SPRITES & ONLINE LOBBY ==================== */
+.bm-sprite-cell {
+  padding: 2px !important;
+  line-height: 0;
+  background: #f8fafc;
+}
+
+.bm-wall-bg { background: #334155 !important; }
+.bm-soft-bg { background: #fef3c7 !important; }
+.bm-blast-bg { background: #ffedd5 !important; }
+
+.bm-p1-ring { background: #ecfdf5 !important; box-shadow: inset 0 0 0 2px #10b981; }
+.bm-p2-ring { background: #eff6ff !important; box-shadow: inset 0 0 0 2px #2563eb; }
+.bm-p3-ring { background: #fffbeb !important; box-shadow: inset 0 0 0 2px #f59e0b; }
+.bm-p4-ring { background: #faf5ff !important; box-shadow: inset 0 0 0 2px #9333ea; }
+
+.bm-svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+}
+
+.bm-char-svg {
+  animation: bmBob 420ms ease-in-out infinite alternate;
+}
+
+.bm-bomb-svg {
+  animation: bmPulse 450ms ease-in-out infinite alternate;
+}
+
+.bm-bomb-svg.is-hot {
+  animation: bmPulse 160ms ease-in-out infinite alternate;
+}
+
+.bm-blast-svg {
+  animation: bmPop 160ms ease-out;
+}
+
+@keyframes bmBob {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-1.5px); }
+}
+
+@keyframes bmPulse {
+  from { transform: scale(0.92); }
+  to { transform: scale(1.06); }
+}
+
+@keyframes bmPop {
+  from { transform: scale(0.65); opacity: 0.7; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.online-card {
+  border-color: #b7e4c7;
+  background: linear-gradient(180deg, #ffffff 0%, #f4fbf7 100%);
+}
+
+.online-block {
+  display: grid;
+  gap: 8px;
+}
+
+.online-block[hidden] {
+  display: none;
+}
+
+.bot-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.room-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--excel-green-soft);
+  color: var(--excel-green-dark);
+  font-size: 12px;
+}
+
+.roster-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 7px;
+  border: 1px solid var(--border-light);
+  border-radius: 7px;
+  background: #ffffff;
+  font-size: 12px;
+}
+
+.roster-avatar .bm-svg {
+  width: 22px;
+  height: 22px;
+  animation: none;
+}
+
+.roster-name {
+  flex: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quick-chat-btns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.chat-pill {
+  padding: 5px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat-pill:hover {
+  background: #f1f5f9;
+}
+
+.chat-pill.is-boss {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.chat-log {
+  max-height: 86px;
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.chat-empty {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.chat-msg {
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  color: var(--text-main);
+}
+
+.chat-msg.is-alert {
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 600;
+}
+
 /* ==================== RIGHT EXECUTIVE SIDEBAR ==================== */
 .side-panel {
   display: grid;

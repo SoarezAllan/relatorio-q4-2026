@@ -14,10 +14,10 @@ import { BombermanSheet } from './bomberman.js';
 
 const store = loadStore();
 const dailySeed = getTodaySeed();
-let activeSheet = 'campanha';
-let previousGameSheet = 'campanha';
+let activeSheet = 'arena';
+let previousGameSheet = 'arena';
 let flagMode = false;
-let stealthIcons = true;
+let stealthIcons = false; // Show classic Bomberman characters by default; toggleable to stealth!
 
 const tablist = document.getElementById('sheet-tablist');
 const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
@@ -141,6 +141,9 @@ const callbacks = {
   getBest(key) {
     return store.best[key] ?? null;
   },
+  getUserName() {
+    return store.userName || 'Equipe';
+  },
   renderRankingHTML,
   onRestart() {
     restartCurrentBoard();
@@ -261,7 +264,7 @@ function toggleFlagMode() {
 function toggleStealthIcons() {
   stealthIcons = !stealthIcons;
   tbStealthIcons.setAttribute('aria-pressed', String(stealthIcons));
-  tbStealthIcons.textContent = stealthIcons ? '🕶 Visual Discreto' : '💣 Visual Clássico';
+  tbStealthIcons.textContent = stealthIcons ? '🕶 Modo Discreto' : '💣 Bonequinhos';
   for (const b of Object.values(bomberBoards)) b.setStealthIcons(stealthIcons);
   for (const b of Object.values(minesBoards)) b.setStealthIcons(stealthIcons);
 }
@@ -436,11 +439,23 @@ minesBoards.diario.init(dailySeed, null, stealthIcons, flagMode);
 
 const params = new URLSearchParams(window.location.search);
 const paramAba = params.get('aba');
+const paramSala = params.get('sala');
 const paramSeed = Number(params.get('seed'));
 const paramRef = Number(params.get('ref'));
 const paramPor = params.get('por');
 
-if (paramAba && panels[paramAba] && paramAba !== 'resumo') {
+if (paramSala) {
+  selectSheet('arena');
+  // Auto-join coworker online Bomberman room once PeerJS script is ready
+  const tryJoin = () => {
+    if (typeof window.Peer === 'function') {
+      bomberBoards.arena.autoJoinOnlineRoom(paramSala, store.userName);
+    } else {
+      setTimeout(tryJoin, 150);
+    }
+  };
+  tryJoin();
+} else if (paramAba && panels[paramAba] && paramAba !== 'resumo') {
   if (Number.isFinite(paramRef) && paramPor) {
     recordRanking(paramAba, Number.isFinite(paramSeed) ? paramSeed : dailySeed, paramRef, paramPor);
     if (minesBoards[paramAba] && Number.isFinite(paramSeed) && paramSeed > 0) {
@@ -449,5 +464,5 @@ if (paramAba && panels[paramAba] && paramAba !== 'resumo') {
   }
   selectSheet(paramAba);
 } else {
-  selectSheet('campanha');
+  selectSheet('arena');
 }
