@@ -1,12 +1,15 @@
-# 📊 Auditoria_Fiscal_Q4_2026.xlsx — Bomberman & Campo Minado Corporativo
+# 🎧 SyncWave — Música Compartilhada na Rede
 
-Painel estilo **Excel 365 / Dashboard de BI** que esconde um **Bomberman completo** (Campanha + Arena 4P / 2 Jogadores no mesmo teclado!) e um **Campo Minado** para colegas jogarem no expediente com **Botão Pânico (`ESC`)**.
+Aplicação web para escutar músicas **de forma compartilhada e sincronizada em tempo real na rede** (direto pelo navegador no GitHub Pages, sem precisar instalar nada!).
 
-👉 **Abrir online no GitHub Pages:** https://soarezallan.github.io/relatorio-q4-2026/
+👉 **Abrir SyncWave online:** https://soarezallan.github.io/relatorio-q4-2026/
 
-## 🗂️ Abas da Planilha
+## ✨ Recursos
 
-- **`Expurgo_Campanha`** — **Bomberman Clássico por Fases:** mova com `Setas` / `WASD`, solte Macros `[3]` com `Espaço`, destrua blocos `PEND`, pegue upgrades (`+B` Bombas, `+R` Alcance, `+V` Velocidade), elimine anomalias `#N/A` e encontre `OK→` para avançar de fase!
-- **`Arena_Equipe (4P)`** — **Bomberman 4 Jogadores:** jogue **1P vs 3 Bots** ou ative o **Modo 2P no mesmo teclado** (`WASD + Espaço` vs `Setas + Enter` + 2 Bots) para duelar com um colega na hora!
-- **`Auditoria_Minas`** & **`Lote_Diario`** — **Campo Minado Corporativo** com abertura rápida (*chord*), bandeiras `[!]` e desafio diário sincronizado.
-- **`Resumo_Executivo` (`ESC`)** — **Botão Pânico (Modo Chefe):** pausa tudo instantaneamente e mostra um relatório orçamentário Q4 realista com 4 cards financeiros e tabela de centros de custo.
+- **Salas em Tempo Real na Rede (WebRTC / PeerJS):** crie uma sala com código de 4 dígitos (ex: `#4821`) e envie o link de convite — todos entram e ouvem no mesmo segundo!
+- **3 Fontes de Música Sincronizadas:**
+  - **Links do YouTube:** cole qualquer link (`youtube.com` / `youtu.be`) na fila compartilhada com sincronia automática de play, pause e tempo.
+  - **Arquivos MP3/WAV locais via P2P:** escolha um áudio do seu computador e ele é transferido em blocos direto pela rede local/WebRTC para os colegas ouvirem juntos!
+  - **Rádios Internas Lo-Fi / Focus / Café / Synthwave:** sintetizadas em tempo real no navegador — funcionam mesmo em redes que bloqueiam YouTube!
+- **Modo DJ Colaborativo & Votação para Pular:** permita que todos na sala adicionem músicas e controlem a fila, ou trave o controle no anfitrião.
+- **Presença ao Vivo, Chat & Reações Flutuantes (`🔥`, `🎵`, `👏`, `💃`, `☕`).**

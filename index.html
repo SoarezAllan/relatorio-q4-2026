@@ -3,208 +3,268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Auditoria_Fiscal_Q4_2026.xlsx — Painel de conferência fiscal e execução orçamentária." />
-  <title>Auditoria_Fiscal_Q4_2026.xlsx — SheetPro 365</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='4' fill='%23107c41'/%3E%3Crect x='5' y='6' width='14' height='2.2' fill='%23ffffff'/%3E%3Crect x='5' y='10.5' width='6' height='2' fill='%23bbf7d0'/%3E%3Crect x='13' y='10.5' width='6' height='2' fill='%23bbf7d0'/%3E%3Crect x='5' y='14.5' width='6' height='2' fill='%23bbf7d0'/%3E%3Crect x='13' y='14.5' width='6' height='2' fill='%23bbf7d0'/%3E%3C/svg%3E" />
+  <meta name="description" content="SyncWave — Ouça músicas de forma compartilhada e sincronizada na rede em tempo real via YouTube, MP3 local P2P ou estações Lo-Fi." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>SyncWave — Música Compartilhada na Rede</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230ea5e9'/%3E%3Crect x='5' y='11' width='2.6' height='7' rx='1.3' fill='%23fff'/%3E%3Crect x='9.5' y='6' width='2.6' height='12' rx='1.3' fill='%23fff'/%3E%3Crect x='14' y='9' width='2.6' height='9' rx='1.3' fill='%23fff'/%3E%3Crect x='18.5' y='12' width='2.6' height='6' rx='1.3' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
 <body>
-  <div class="sheet-app">
-    <!-- Top Executive Ribbon Header (Excel 365 inspired) -->
-    <header class="app-header">
-      <div class="doc-identity">
-        <div class="sheet-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26">
-            <rect x="2" y="2" width="20" height="20" rx="5" fill="#107c41" />
-            <rect x="6" y="7" width="12" height="2" rx="1" fill="#ffffff" />
-            <rect x="6" y="11" width="5" height="2" rx="1" fill="#bbf7d0" />
-            <rect x="13" y="11" width="5" height="2" rx="1" fill="#bbf7d0" />
-            <rect x="6" y="15" width="5" height="2" rx="1" fill="#bbf7d0" />
-            <rect x="13" y="15" width="5" height="2" rx="1" fill="#bbf7d0" />
-          </svg>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="eq-bar b1"></span>
+          <span class="eq-bar b2"></span>
+          <span class="eq-bar b3"></span>
         </div>
-
-        <div class="doc-meta">
-          <div class="doc-title-row">
-            <h1 class="doc-title">Auditoria_Fiscal_Q4_2026.xlsx</h1>
-            <span class="save-badge">✓ Sincronizado</span>
-          </div>
-          <nav class="menu-bar" aria-label="Menu da planilha">
-            <button type="button" class="menu-item" id="menu-file">Arquivo</button>
-            <button type="button" class="menu-item" id="menu-edit">Editar</button>
-            <button type="button" class="menu-item" id="menu-view">Visualizar</button>
-            <button type="button" class="menu-item" id="menu-data">Dados</button>
-            <button type="button" class="menu-item" id="menu-help" title="Atalhos e instruções (F1)">Ajuda</button>
-          </nav>
+        <div>
+          <h1>SyncWave</h1>
+          <p class="brand-sub">Rádio compartilhada e sincronizada na rede</p>
         </div>
       </div>
 
-      <div class="header-actions">
-        <button type="button" class="boss-pill" id="btn-boss-key" title="Alternar imediatamente para o Resumo Executivo (ESC)">
-          <span class="dot-live" aria-hidden="true"></span>
-          <span>Resumo Executivo</span>
-          <kbd>ESC</kbd>
+      <div class="topbar-right">
+        <div class="room-pill" id="header-room-pill">
+          <span class="status-dot" id="header-status-dot" aria-hidden="true"></span>
+          <span id="header-room-text">Modo Solo (Offline)</span>
+        </div>
+
+        <button type="button" class="btn-ghost" id="btn-copy-invite" hidden>
+          📋 Copiar Link da Sala
         </button>
-        <button type="button" class="share-btn" id="btn-share" title="Desafiar colegas no mesmo tabuleiro">
-          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M15 8a3 3 0 1 0-2.83-4H12a3 3 0 0 0 .17 1L7.91 7.13a3 3 0 0 0-4.91 2.37 3 3 0 0 0 4.91 2.37l4.26 2.13A3 3 0 1 0 13 12.17l-4.26-2.13c.17-.33.26-.68.26-1.04s-.09-.71-.26-1.04L13 5.83A2.99 2.99 0 0 0 15 8Z"/></svg>
-          Compartilhar
-        </button>
-        <button type="button" class="avatar-btn" id="btn-profile" title="Definir seu nome no ranking do setor">
-          <span id="profile-initials">EQ</span>
-        </button>
+
+        <div class="user-badge">
+          <label for="input-username" class="sr-only">Seu nome na sala</label>
+          <span class="user-avatar" id="user-avatar">EQ</span>
+          <input id="input-username" type="text" maxlength="16" placeholder="Seu nome" aria-label="Seu nome na sala" />
+        </div>
       </div>
     </header>
 
-    <!-- Sleek Action Toolbar -->
-    <div class="toolbar" role="toolbar" aria-label="Barra de ferramentas">
-      <div class="tb-group">
-        <button type="button" class="tb-btn tb-btn-accent" id="tb-recalc" title="Gerar novo tabuleiro (R)">↻ Novo Lote</button>
-        <button type="button" class="tb-btn" id="tb-flag-mode" aria-pressed="false" title="Alternar entre Auditar e Marcar Glosa (F)">⚑ Marcar Glosa (F)</button>
-        <button type="button" class="tb-btn" id="tb-stealth-icons" aria-pressed="false" title="Alternar entre bonequinhos do Bomberman ou símbolos 100% discretos ([3] / PEND)">💣 Bonequinhos</button>
-      </div>
-      <div class="tb-sep" aria-hidden="true"></div>
-      <div class="tb-group tb-decor" aria-hidden="true">
-        <span class="tb-fake">Calibri</span>
-        <span class="tb-fake">11</span>
-        <span class="tb-fake"><b>N</b></span>
-        <span class="tb-fake"><i>I</i></span>
-        <span class="tb-fake">R$</span>
-        <span class="tb-fake">%</span>
-      </div>
-      <div class="tb-sep" aria-hidden="true"></div>
-      <div class="tb-group">
-        <span class="tb-hint" id="context-hint">Clique esq: abre • Clique dir / F: marca [!] • Clique no número: abre vizinhos</span>
-      </div>
-    </div>
+    <!-- Main 3-Column Studio Grid -->
+    <main class="studio-grid">
+      <!-- LEFT COLUMN: Network Room, Listeners & Built-in Stations -->
+      <aside class="panel panel-left" aria-label="Sala na rede e estações">
+        <section class="card room-card">
+          <div class="card-head">
+            <h2>🌐 Sala na Rede</h2>
+            <span class="chip" id="role-chip">Solo</span>
+          </div>
 
-    <!-- Formula Bar -->
-    <div class="formula-bar">
-      <div class="cell-ref" id="active-cell-ref" aria-label="Célula ativa">B4</div>
-      <div class="fx-label" aria-hidden="true">fx</div>
-      <div class="fx-input" id="formula-display">=CONT.SE(B4:Q15; "[!]")</div>
-    </div>
+          <div id="room-disconnected" class="stack-sm">
+            <p class="muted-text">Crie uma sala e envie o link ou código para colegas na rede ouvirem no mesmo segundo.</p>
+            <button type="button" class="btn-primary btn-full" id="btn-create-room">
+              + Criar Sala Compartilhada
+            </button>
+            <div class="inline-form">
+              <label for="input-room-code" class="sr-only">Código da sala</label>
+              <input id="input-room-code" type="text" maxlength="6" placeholder="Código (ex: 4821)" />
+              <button type="button" class="btn-secondary" id="btn-join-room">Entrar</button>
+            </div>
+          </div>
 
-    <!-- Main Executive Workspace -->
-    <main class="sheet-viewport">
-      <section role="tabpanel" id="panel-arena" aria-labelledby="tab-arena">
-        <div class="workspace-body" id="board-arena"></div>
+          <div id="room-connected" class="stack-sm" hidden>
+            <div class="room-code-banner">
+              <div>
+                <span class="label-xs">Código da Sala</span>
+                <strong class="code-big" id="connected-room-code">#0000</strong>
+              </div>
+              <div class="row-gap">
+                <button type="button" class="btn-secondary btn-sm" id="btn-copy-code">Copiar Link</button>
+                <button type="button" class="btn-danger btn-sm" id="btn-leave-room">Sair</button>
+              </div>
+            </div>
+
+            <label class="toggle-row" id="collab-toggle-wrap">
+              <input type="checkbox" id="chk-collab-mode" checked />
+              <span>DJ Colaborativo (todos controlam)</span>
+            </label>
+          </div>
+
+          <div class="sync-notice" id="room-feedback" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>🎧 Ouvintes na Sala</h2>
+            <span class="chip" id="listener-count">1</span>
+          </div>
+          <ul class="listener-list" id="listener-list"></ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>📻 Rádios Internas</h2>
+            <span class="chip chip-green">Sem bloqueio</span>
+          </div>
+          <p class="muted-text">Toca sincronizado na rede mesmo se o YouTube estiver bloqueado:</p>
+          <div class="station-grid" id="station-grid">
+            <button type="button" class="station-btn" data-station="lofi">
+              <span class="st-icon">🌙</span>
+              <span class="st-info"><strong>Lo-Fi Escritório</strong><small>Beats calmos 76 BPM</small></span>
+            </button>
+            <button type="button" class="station-btn" data-station="focus">
+              <span class="st-icon">🧠</span>
+              <span class="st-info"><strong>Deep Focus</strong><small>Ambient eletrônico suave</small></span>
+            </button>
+            <button type="button" class="station-btn" data-station="cafe">
+              <span class="st-icon">☕</span>
+              <span class="st-info"><strong>Café &amp; Bossa</strong><small>Acordes mornos chill</small></span>
+            </button>
+            <button type="button" class="station-btn" data-station="synth">
+              <span class="st-icon">🌆</span>
+              <span class="st-info"><strong>Synthwave 80s</strong><small>Arpejos retrô 104 BPM</small></span>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER COLUMN: Main Synchronized Player & Add Music -->
+      <section class="panel panel-center" aria-label="Player principal">
+        <!-- Autoplay Unlock Banner for Guests -->
+        <div class="unlock-banner" id="unlock-banner" hidden>
+          <div>
+            <strong>🔊 Sala tocando ao vivo!</strong>
+            <span>Clique no botão ao lado para liberar e sincronizar o áudio no seu navegador.</span>
+          </div>
+          <button type="button" class="btn-primary" id="btn-unlock-audio">▶ Sincronizar Áudio</button>
+        </div>
+
+        <!-- Now Playing Card -->
+        <article class="card player-card">
+          <div class="reaction-stage" id="reaction-stage" aria-hidden="true"></div>
+
+          <div class="player-visual">
+            <div class="cover-wrap" id="cover-wrap">
+              <div class="cover-art" id="cover-art">
+                <span class="cover-emoji" id="cover-emoji">🎵</span>
+                <img id="cover-img" alt="Capa da música atual" hidden />
+              </div>
+              <div class="yt-frame-wrap" id="yt-frame-wrap" hidden>
+                <div id="yt-player"></div>
+              </div>
+            </div>
+
+            <div class="track-meta">
+              <div class="meta-badges">
+                <span class="source-badge" id="track-source-badge">Pronto</span>
+                <span class="added-by" id="track-added-by">Escolha uma música ou rádio</span>
+                <button type="button" class="btn-tiny" id="btn-toggle-video" hidden>📺 Mostrar Vídeo</button>
+              </div>
+              <h2 class="track-title" id="track-title">Nenhuma faixa em reprodução</h2>
+              <p class="track-subtitle" id="track-subtitle">Cole um link do YouTube, envie um MP3 da sua máquina ou clique em uma Rádio Interna.</p>
+
+              <!-- Live Visualizer Canvas -->
+              <canvas id="eq-canvas" class="eq-canvas" width="480" height="54" aria-hidden="true"></canvas>
+            </div>
+          </div>
+
+          <!-- Progress Scrubber -->
+          <div class="scrubber-row">
+            <span class="time-label" id="time-current">00:00</span>
+            <label for="seek-slider" class="sr-only">Progresso da faixa</label>
+            <input type="range" id="seek-slider" min="0" max="100" step="1" value="0" aria-valuetext="00:00" />
+            <span class="time-label" id="time-total">00:00</span>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="controls-bar">
+            <div class="transport-group">
+              <button type="button" class="ctrl-btn" id="btn-prev" title="Faixa anterior" aria-label="Faixa anterior">⏮</button>
+              <button type="button" class="ctrl-btn ctrl-play" id="btn-play" title="Tocar / Pausar (Espaço)" aria-label="Tocar ou pausar">▶</button>
+              <button type="button" class="ctrl-btn" id="btn-next" title="Próxima faixa" aria-label="Próxima faixa">⏭</button>
+              <button type="button" class="btn-secondary btn-sm" id="btn-vote-skip" title="Votar para pular música atual">
+                ⏩ Pular <span id="skip-votes-badge"></span>
+              </button>
+            </div>
+
+            <div class="volume-group">
+              <button type="button" class="ctrl-btn ctrl-sm" id="btn-mute" title="Silenciar áudio local" aria-label="Silenciar áudio local">🔊</button>
+              <label for="volume-slider" class="sr-only">Volume local</label>
+              <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" step="1" value="75" aria-valuetext="75%" />
+              <span class="vol-pct" id="volume-pct">75%</span>
+            </div>
+          </div>
+
+          <!-- Hidden HTML5 Audio element for direct URLs & P2P MP3 Blobs -->
+          <audio id="native-audio" preload="metadata"></audio>
+        </article>
+
+        <!-- Add Music to Shared Queue -->
+        <section class="card add-card">
+          <div class="card-head">
+            <h2>➕ Adicionar Música à Fila Compartilhada</h2>
+            <span class="chip" id="transfer-chip" hidden>Enviando...</span>
+          </div>
+
+          <form id="form-add-url" class="add-url-form">
+            <div class="add-inputs">
+              <label for="input-music-url" class="sr-only">Link do YouTube ou URL de áudio MP3</label>
+              <input
+                id="input-music-url"
+                type="url"
+                required
+                placeholder="Cole um link do YouTube (youtu.be / youtube.com) ou URL direta de áudio (.mp3 / rádio HTTPS)..."
+              />
+              <label for="input-music-title" class="sr-only">Título opcional</label>
+              <input id="input-music-title" type="text" maxlength="60" placeholder="Título (opcional)" class="input-title-opt" />
+            </div>
+            <div class="add-actions">
+              <button type="submit" class="btn-primary">Adicionar à Fila</button>
+              <button type="button" class="btn-secondary" id="btn-pick-file" title="Enviar arquivo MP3/WAV/OGG do seu computador direto pela rede para a sala">
+                📁 Enviar MP3 do PC (P2P)
+              </button>
+              <input type="file" id="input-local-file" accept="audio/*" hidden />
+            </div>
+          </form>
+
+          <div class="quick-presets">
+            <span class="label-xs">Sugestões rápidas (YouTube):</span>
+            <button type="button" class="preset-chip" data-yt="jfKfPfyJRdk" data-title="Lofi Girl — Beats to Relax/Study">🌙 Lofi Girl Ao Vivo</button>
+            <button type="button" class="preset-chip" data-yt="4xDzrJKXOOY" data-title="Synthwave Radio — Chill Retro">🌆 Synthwave Radio</button>
+            <button type="button" class="preset-chip" data-yt="5yx6BWlEVcY" data-title="Chillhop Radio — Jazzy & Lofi">☕ Chillhop Radio</button>
+          </div>
+          <div class="add-feedback" id="add-feedback" aria-live="polite"></div>
+        </section>
       </section>
 
-      <section role="tabpanel" id="panel-campanha" aria-labelledby="tab-campanha" hidden>
-        <div class="workspace-body" id="board-campanha"></div>
-      </section>
+      <!-- RIGHT COLUMN: Shared Queue & Live Chat/Reactions -->
+      <aside class="panel panel-right" aria-label="Fila compartilhada e chat">
+        <section class="card queue-card">
+          <div class="card-head">
+            <h2>📜 Fila Compartilhada</h2>
+            <span class="chip" id="queue-count">0 faixas</span>
+          </div>
+          <ol class="queue-list" id="queue-list"></ol>
+        </section>
 
-      <section role="tabpanel" id="panel-padrao" aria-labelledby="tab-padrao" hidden>
-        <div class="workspace-body" id="board-padrao"></div>
-      </section>
+        <section class="card chat-card">
+          <div class="card-head">
+            <h2>💬 Chat &amp; Reações</h2>
+          </div>
 
-      <section role="tabpanel" id="panel-diario" aria-labelledby="tab-diario" hidden>
-        <div class="workspace-body" id="board-diario"></div>
-      </section>
+          <div class="reactions-row" role="group" aria-label="Reações rápidas">
+            <button type="button" class="react-btn" data-react="🔥" title="Fogo">🔥</button>
+            <button type="button" class="react-btn" data-react="🎵" title="Som bom">🎵</button>
+            <button type="button" class="react-btn" data-react="👏" title="Aplausos">👏</button>
+            <button type="button" class="react-btn" data-react="💃" title="Dançando">💃</button>
+            <button type="button" class="react-btn" data-react="☕" title="Café">☕</button>
+          </div>
 
-      <section role="tabpanel" id="panel-resumo" aria-labelledby="tab-resumo" hidden>
-        <div class="workspace-body" id="board-resumo"></div>
-      </section>
+          <div class="chat-feed" id="chat-feed" aria-live="polite"></div>
+
+          <form id="form-chat" class="inline-form">
+            <label for="input-chat" class="sr-only">Mensagem para a sala</label>
+            <input id="input-chat" type="text" maxlength="160" placeholder="Falar com a sala..." />
+            <button type="submit" class="btn-secondary">Enviar</button>
+          </form>
+        </section>
+      </aside>
     </main>
-
-    <!-- Bottom Sheet Tabs Bar -->
-    <footer class="sheet-footer">
-      <div class="sheet-tabs-bar">
-        <div class="sheet-tabs" role="tablist" aria-label="Abas da planilha" id="sheet-tablist">
-          <button type="button" role="tab" id="tab-arena" data-sheet="arena" aria-selected="true" tabindex="0">Arena_Online (4P)</button>
-          <button type="button" role="tab" id="tab-campanha" data-sheet="campanha" aria-selected="false" tabindex="-1">Expurgo_Campanha</button>
-          <button type="button" role="tab" id="tab-padrao" data-sheet="padrao" aria-selected="false" tabindex="-1">Auditoria_Minas</button>
-          <button type="button" role="tab" id="tab-diario" data-sheet="diario" aria-selected="false" tabindex="-1">Lote_Diario</button>
-          <button type="button" role="tab" id="tab-resumo" data-sheet="resumo" aria-selected="false" tabindex="-1">Resumo_Executivo</button>
-        </div>
-
-        <div class="status-metrics" id="status-bar" aria-live="polite">
-          <span class="status-chip" id="status-state">Pronto</span>
-          <span id="status-mines">Glosas: 32</span>
-          <span id="status-time">Tempo: 00:00</span>
-          <span>Lote: <strong id="status-seed">20261209</strong></span>
-        </div>
-      </div>
-    </footer>
   </div>
-
-  <!-- Share / Team Race Dialog -->
-  <dialog id="share-dialog" class="corp-dialog" closedby="any" aria-labelledby="share-dialog-title">
-    <div class="dialog-head">
-      <h2 id="share-dialog-title">Compartilhar "Auditoria_Fiscal_Q4_2026.xlsx"</h2>
-      <button type="button" class="dlg-close" data-close-dialog aria-label="Fechar">✕</button>
-    </div>
-    <div class="dialog-body">
-      <div class="field-row">
-        <label for="input-user-name">Seu nome / sigla no setor</label>
-        <input id="input-user-name" type="text" maxlength="16" placeholder="Ex: Allan, Ana, CM..." />
-      </div>
-
-      <div class="share-box">
-        <div class="share-box-title">Relatório disfarçado para Teams / WhatsApp (mesmo tabuleiro para seu colega!)</div>
-        <textarea id="share-preview" readonly rows="4"></textarea>
-        <div class="share-actions">
-          <button type="button" class="btn-primary" id="btn-copy-report">Copiar relatório com link do desafio</button>
-          <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
-        </div>
-      </div>
-
-      <div class="import-box">
-        <label for="input-import-code">Registrar tempo de um colega (cole o código de conciliação)</label>
-        <div class="import-row">
-          <input id="input-import-code" type="text" placeholder="Ex: REF-DIARIO-20261209-48-ANA" />
-          <button type="button" class="btn-secondary" id="btn-import-code">Importar</button>
-        </div>
-        <div class="import-feedback" id="import-feedback" aria-live="polite"></div>
-      </div>
-
-      <div class="ranking-section">
-        <h3>Melhores Tempos do Setor</h3>
-        <div id="sector-ranking-table"></div>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- Help Dialog -->
-  <dialog id="help-dialog" class="corp-dialog" closedby="any" aria-labelledby="help-dialog-title">
-    <div class="dialog-head">
-      <h2 id="help-dialog-title">Manual de Auditoria — Campo Minado Corporativo</h2>
-      <button type="button" class="dlg-close" data-close-dialog aria-label="Fechar">✕</button>
-    </div>
-    <div class="dialog-body">
-      <p class="dlg-intro">
-        Um <strong>Campo Minado completo</strong> camuflado como dashboard executivo de Excel para jogar em silêncio no trabalho e disputar tempos com colegas.
-      </p>
-
-      <div class="manual-grid">
-        <div class="manual-card">
-          <h4>Expurgo_Campanha (Bomberman)</h4>
-          <p>Use <kbd>Setas</kbd> ou <kbd>WASD</kbd> para andar e <kbd>Espaço</kbd> para soltar Macros <code>[3]</code> que destroem blocos <code>PEND</code>, revelam upgrades (<code>+B</code>, <code>+R</code>, <code>+V</code>) e eliminam <code>#N/A</code>!</p>
-        </div>
-        <div class="manual-card">
-          <h4>Arena_Equipe (4P / 2P Local)</h4>
-          <p>Jogue <strong>1P vs 3 Bots</strong> ou clique em <em>Ativar 2P</em> para desafiar um colega no <strong>mesmo teclado</strong> (<code>WASD + Espaço</code> vs <code>Setas + Enter</code>)!</p>
-        </div>
-        <div class="manual-card">
-          <h4>Auditoria_Minas (Campo Minado)</h4>
-          <p>Clique esquerdo abre célula (e vizinhos quando clicar em número); clique direito ou <kbd>F</kbd> marca glosa <code>[!]</code>.</p>
-        </div>
-        <div class="manual-card">
-          <h4>Visual Discreto ↔ Clássico</h4>
-          <p>Alterne na barra superior entre símbolos 100% corporativos (<code>[3]</code>, <code>PEND</code>, <code>#N/A</code>) ou ícones clássicos (<code>💣</code>, <code>📦</code>, <code>👾</code>).</p>
-        </div>
-      </div>
-
-      <div class="boss-tip">
-        <strong>Botão Pânico (Modo Chefe):</strong> Pressione <kbd>ESC</kbd> a qualquer instante para pausar o relógio e mostrar instantaneamente a aba <strong>Resumo_Executivo</strong> com o orçamento Q4. Pressione <kbd>ESC</kbd> novamente para continuar!
-      </div>
-
-      <div class="dialog-foot">
-        <button type="button" class="btn-primary" data-close-dialog>Voltar à auditoria</button>
-      </div>
-    </div>
-  </dialog>
 
   <script type="module" src="./src/main.js"></script>
 </body>
